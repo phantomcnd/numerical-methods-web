@@ -1,0 +1,8 @@
+titulo: Detección de colisiones en videojuegos
+area: Videojuegos
+descripcion: >-
+  Para saber en qué instante exacto se tocan dos objetos que se mueven, se arma
+  una función con la distancia entre ellos y se busca cuándo vale cero. Los
+  motores de física usan métodos de raíces para no "atravesar" paredes cuando
+  los objetos van muy rápido.
+enlace: https://en.wikipedia.org/wiki/Collision_detection

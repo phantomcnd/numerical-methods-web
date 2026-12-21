@@ -1,0 +1,8 @@
+titulo: PageRank
+area: Buscadores
+descripcion: >-
+  La importancia de una página depende de la importancia de las páginas que la
+  enlazan. Para calcular algo que depende de sí mismo se empieza con un valor
+  cualquiera y se aplica la regla una y otra vez hasta que deja de cambiar:
+  una iteración de punto fijo.
+enlace: https://en.wikipedia.org/wiki/PageRank

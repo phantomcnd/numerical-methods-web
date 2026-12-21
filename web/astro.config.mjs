@@ -38,6 +38,10 @@ export default defineConfig({
 				PageTitle: './src/components/PageTitle.astro',
 			},
 			lastUpdated: true,
+			// Bloques de código: las líneas largas saltan de línea (respetando la sangría de Python)
+			// en lugar de desplazarse de lado. Así se leen en el celular y no queda una zona con
+			// desplazamiento horizontal que no se puede recorrer con el teclado (WCAG 2.1.1).
+			expressiveCode: { defaultProps: { wrap: true, preserveIndent: true, hangingIndent: 2 } },
 			// El menú se arma solo a partir de las unidades y lecciones editadas en el panel.
 			sidebar: construirSidebar(),
 		}),

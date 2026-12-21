@@ -103,7 +103,9 @@ referencias: ["Burden 2.1 p36", "Chapra 5.2 p124"]
 
 **Fase 2 – Migración por unidades (4–6 semanas)**
 - [ ] U2 Raíces → U3 Sistemas → U4 Interpolación → U5 Integración → U6 EDO → U7 EDP → U8 Regresión → U1 Intro
-- [ ] Cada lección con su ejemplo probado en CI
+- [x] **U2 Raíces completa (2026-12-21)**: bisección, falsa posición, punto fijo, Newton-Raphson y secante,
+      todas sobre $x^3 + 4x^2 - 10$ para poder compararlas (10, 6, 4, 4 y 5 iteraciones con tolerancia 0.001)
+- [ ] Cada lección con su ejemplo probado en CI (hecho para U2 y U7: ejemplo, traza, salida y pytest)
 - [ ] Terminar las TAREAS pendientes de la librería (ceros en la diagonal, convergencia...)
 
 **Fase 3 – Valor agregado (2 semanas)**

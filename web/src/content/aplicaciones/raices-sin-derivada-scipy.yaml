@@ -1,0 +1,7 @@
+titulo: Raíces sin derivada en SciPy
+area: Librerías científicas
+descripcion: >-
+  La función scipy.optimize.newton de Python usa el método de la secante cuando
+  no se le entrega la derivada. Es lo habitual cuando la función viene de una
+  simulación o de datos medidos y no hay una fórmula para derivarla.
+enlace: https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.newton.html

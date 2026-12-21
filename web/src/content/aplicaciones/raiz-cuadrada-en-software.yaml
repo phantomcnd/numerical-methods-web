@@ -1,0 +1,8 @@
+titulo: Raíz cuadrada en librerías y hardware
+area: Cálculo numérico
+descripcion: >-
+  Para calcular la raíz cuadrada de un número a solo con sumas, multiplicaciones
+  y divisiones, se aplica Newton-Raphson a x² − a = 0. Cada paso duplica la
+  cantidad de cifras correctas. El famoso truco de la raíz cuadrada inversa del
+  videojuego Quake III termina con un paso de Newton.
+enlace: https://en.wikipedia.org/wiki/Fast_inverse_square_root

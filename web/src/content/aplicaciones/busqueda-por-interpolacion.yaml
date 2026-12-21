@@ -1,0 +1,8 @@
+titulo: Búsqueda por interpolación
+area: Algoritmos
+descripcion: >-
+  En una lista ordenada con valores repartidos de forma pareja, en lugar de mirar
+  siempre el elemento del medio se estima dónde debería estar el valor según los
+  extremos, como al abrir un diccionario cerca del final para buscar una palabra
+  con Z. Es la misma idea de la falsa posición.
+enlace: https://en.wikipedia.org/wiki/Interpolation_search

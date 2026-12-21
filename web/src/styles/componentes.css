@@ -208,6 +208,11 @@ h1#_top {
 	.seccion:has(> .seccion__fase)::after {
 		top: 3.45rem;
 	}
+	/* El código necesita todo el ancho: pasa por encima del riel */
+	.seccion > .expressive-code {
+		position: relative;
+		margin-inline-start: -2.5rem;
+	}
 }
 
 /* ---------- Fichas de cuaderno: idea, analogía, cuidado y repaso ---------- */

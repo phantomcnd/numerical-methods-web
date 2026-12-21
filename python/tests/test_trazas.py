@@ -39,3 +39,15 @@ def test_la_salida_publicada_esta_actualizada(ejemplo):
     assert archivo.read_text(encoding="utf-8") == salida_de(ejemplo), (
         f"{archivo.name} está desactualizada. Ejecuta: python -m matg.trazas"
     )
+
+
+@pytest.mark.parametrize("nombre", TRAZAS)
+def test_formato_de_todas_las_trazas(nombre):
+    traza = TRAZAS[nombre]()
+    assert traza["pasos"], "la traza no tiene pasos"
+    assert all(len(p["fila"]) == len(traza["columnas"]) for p in traza["pasos"])
+    assert all(p["explicacion"] for p in traza["pasos"])
+    tipos = {m["tipo"] for p in traza["pasos"] for m in p["marcas"]}
+    assert tipos <= {"intervalo", "linea_v", "punto", "curva"}
+    (x_min, x_max), (y_min, y_max) = traza["ejes"]["x"], traza["ejes"]["y"]
+    assert x_min < x_max and y_min < y_max

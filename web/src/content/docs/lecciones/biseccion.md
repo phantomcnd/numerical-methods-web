@@ -109,6 +109,8 @@ Cambia la función, el intervalo o la tolerancia y pulsa **Ejecutar**. Prueba, p
 
 Por eso a veces se combinan: la bisección para acercarse con seguridad y Newton para terminar rápido.
 
+¿Y si en lugar de partir por la mitad usamos cuánto vale $f$ en los extremos? Eso es la [falsa posición](../falsa-posicion/). Más adelante en la unidad: [punto fijo](../punto-fijo/), [Newton-Raphson](../newton-raphson/) y [secante](../secante/).
+
 ## 12. Practica y resume
 
 **Resumen:** si $f$ cambia de signo en $[a, b]$, partir el intervalo a la mitad y quedarse con la mitad que conserva el cambio de signo siempre encuentra la raíz. Es lento pero seguro.
