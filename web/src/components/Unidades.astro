@@ -1,0 +1,64 @@
+---
+// Portada: una "estación" por unidad, con sus lecciones publicadas.
+// Se genera desde el contenido: al publicar una lección (desmarcar «Borrador»), aparece sola.
+import { getCollection } from 'astro:content';
+
+const unidades = (await getCollection('unidades')).sort((a, b) => a.data.orden - b.data.orden);
+const lecciones = (await getCollection('docs', (e) => Boolean(e.data.unidad) && !e.data.borrador)).sort(
+	(a, b) => a.data.orden - b.data.orden,
+);
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const enlace = (id: string) => `${base}/${id}/`;
+
+// "Unidad 2 · Raíces de ecuaciones" → número "2" y nombre "Raíces de ecuaciones"
+const partes = (titulo: string) => {
+	const m = titulo.match(/^Unidad\s+(\d+)\s*·\s*(.+)$/);
+	return m ? { numero: m[1], nombre: m[2] } : { numero: '', nombre: titulo };
+};
+
+const tarjetas = unidades.map((u) => ({
+	id: u.id,
+	...partes(u.data.titulo),
+	descripcion: u.data.descripcion,
+	lecciones: lecciones.filter((l) => l.data.unidad?.id === u.id),
+}));
+const cantidad = (n: number) => (n === 1 ? '1 lección' : `${n} lecciones`);
+---
+
+<ol class="metro" role="list">
+	{
+		tarjetas.map((t) => {
+			const disponible = t.lecciones.length > 0;
+			return (
+				<li class="metro__parada" data-estado={disponible ? 'disponible' : 'proxima'}>
+					<article class="tarjeta">
+						<header class="tarjeta__cabecera">
+							{t.numero && <p class="tarjeta__num">Unidad {t.numero}</p>}
+							<h3 class="tarjeta__titulo">
+								{disponible ? (
+									<a class="card-link" href={enlace(t.lecciones[0]!.id)}>
+										{t.nombre}
+									</a>
+								) : (
+									t.nombre
+								)}
+							</h3>
+						</header>
+						{t.descripcion && <p class="tarjeta__desc">{t.descripcion}</p>}
+						{disponible && (
+							<ul class="tarjeta__lecciones" aria-label={`Lecciones de ${t.nombre}`}>
+								{t.lecciones.map((l) => (
+									<li>
+										<a href={enlace(l.id)}>{l.data.title}</a>
+									</li>
+								))}
+							</ul>
+						)}
+						<p class="tarjeta__estado">{disponible ? cantidad(t.lecciones.length) : 'Próximamente'}</p>
+					</article>
+				</li>
+			);
+		})
+	}
+</ol>

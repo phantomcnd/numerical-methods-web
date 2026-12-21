@@ -1,0 +1,13 @@
+---
+// Override de Starlight: el mismo título, más la unidad (arriba) y la bajada (abajo) en las lecciones.
+// Los dos datos salen del formulario de la lección: «Unidad» y «Descripción».
+import { getEntry } from 'astro:content';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const unidad = data.unidad ? await getEntry(data.unidad) : undefined;
+const esLeccion = Boolean(unidad);
+---
+
+{esLeccion && <p class="leccion__unidad">{unidad?.data.titulo}</p>}
+<h1 id="_top">{data.title}</h1>
+{esLeccion && data.description && <p class="leccion__bajada">{data.description}</p>}

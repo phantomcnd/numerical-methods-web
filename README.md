@@ -20,7 +20,7 @@ Sitio educativo de métodos numéricos con explicaciones para principiantes, gr�
 │   ├── src/assets/         imágenes subidas desde el panel
 │   ├── src/plantillas/     plantilla de lección nueva (12 apartados)
 │   ├── src/data/           trazas y salidas generadas por Python (no editar a mano)
-│   ├── src/styles/         tema.css (colores) y componentes.css (gráfico y editor)
+│   ├── src/styles/         tema.css (variables: colores, letras, espacios) y componentes.css
 │   └── keystatic.config.ts formularios del panel de edición
 ├── python/                 Código de los algoritmos (única fuente) + pruebas
 │   ├── matg/               librería
@@ -114,7 +114,8 @@ cd python && .venv\Scripts\pytest -q          # algoritmos y ejemplos
 
 ## Reglas para mantenerlo simple
 
-- Colores y tipografía solo en `web/src/styles/tema.css`; los componentes solo usan sus variables.
+- Colores, letras y espacios solo como variables en `web/src/styles/tema.css`; `componentes.css` solo usa esas variables.
+- El aspecto de cada apartado (riel, fichas) lo da `remark-secciones.mjs` a partir del número del título: no se escribe HTML en las lecciones (ADR 0004).
 - No agregar librerías sin una necesidad concreta (anotarla en `docs/adr/`).
 - El código de un algoritmo vive solo en `python/`; las lecciones lo referencian.
 - Para HTML/CSS/JS se consultan las guías de **Modern Web Guidance** (skill instalada en `.claude/skills/`).

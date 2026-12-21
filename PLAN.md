@@ -110,7 +110,7 @@ referencias: ["Burden 2.1 p36", "Chapra 5.2 p124"]
 - [ ] Exploradores especiales: convergencia en raíces, residuo en sistemas, error según el paso h en EDO, estabilidad en EDP
 - [ ] Página de comparación de métodos
 - [ ] Banco de ejercicios por tema y año
-- [ ] Revisión de accesibilidad (teclado, contraste) y modo oscuro
+- [ ] Revisión de accesibilidad (teclado, contraste) y modo oscuro — hecha para la identidad visual (ADR 0004); repetir al sumar componentes
 
 ## 5. Mantenibilidad y edición sin código (decidido 2026-12-21, Claude + Codex)
 
@@ -130,17 +130,22 @@ referencias: ["Burden 2.1 p36", "Chapra 5.2 p124"]
 Por qué el híbrido: escribir párrafos largos con fórmulas y listas dentro de campos YAML es incómodo y propenso a errores. El cuerpo MDX con plantilla es más natural de editar, y el frontmatter mantiene validados los datos que el sitio necesita.
 
 ### 5.3 Diseño sobrio (anti "estilo IA")
-- Se usa el tema Starlight **tal cual** y solo se ajustan variables CSS en **un archivo** (`src/styles/tema.css`): `--sl-color-accent*`, grises y `--sl-content-width`.
+- Se usa la estructura de Starlight; el aspecto propio vive en `src/styles/` (`tema.css` = variables, `componentes.css` = componentes).
+- Identidad **«Ruta + fichas de cuaderno»** (ADR 0004): la lección como recorrido con estaciones numeradas, fichas para idea, analogía, cuidado y repaso, y la portada como línea de metro generada desde el contenido.
 - Tipografía: la del sistema (`system-ui`) a 17 px, interlineado 1.65, ancho de lectura de ~68 caracteres. Código en la monoespaciada del sistema.
-- Color: **5 colores por tema**: fondo, superficie, texto, borde y **un solo acento** (azul petróleo).
+- Color: base neutra fría + **un acento** (azul petróleo) para el recorrido; ámbar = cuidado y verde = repaso, siempre con ícono o texto; tono papel para las fichas.
+- Tipografía: escala fluida con `clamp()` en `rem`; serifa del sistema solo en la idea en una frase.
 - Espaciado: escala fija de 4 · 8 · 16 · 24 · 32 · 48 px.
 - **Prohibido**: gradientes morados, efecto vidrio (*glassmorphism*), emojis decorativos, *hero* gigante con lema genérico, cuadrículas de tarjetas repetidas, animaciones de adorno.
-- Portada = índice claro de unidades + botón "Empezar por la Unidad 0".
+- Portada = línea de unidades con su estado (lecciones disponibles o «Próximamente»), generada desde el contenido.
+- Microinteracciones solo útiles (riel que avanza al leer, tarjetas que responden al pasar el mouse), y solo si no se pidió reducir el movimiento.
 - Accesibilidad WCAG 2.2 AA: contraste 4.5:1, foco visible, todo usable con teclado, y cada gráfica acompañada de su tabla.
 - Para HTML/CSS/JS se consulta **Modern Web Guidance** (skill oficial de Google Chrome).
 
-### 5.4 Solo 3 componentes propios
+### 5.4 Componentes propios (pocos y sin dependencias)
 1. `remark-leccion.mjs` + override de `MarkdownContent`: insertan las piezas interactivas desde el formulario.
+   `remark-secciones.mjs` agrupa los apartados y les da su formato; override de `PageTitle` (unidad y bajada);
+   `Unidades.astro` arma la portada (ADR 0004).
 2. `<explorador-iteraciones>`: tabla + gráfico SVG propio + deslizador (sin dependencias, ADR 0003).
 3. `<editor-python>`: textarea + Pyodide en un Web Worker que se carga al pulsar «Ejecutar» (ADR 0003).
 

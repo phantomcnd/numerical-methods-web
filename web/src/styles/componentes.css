@@ -1,15 +1,530 @@
 /*
- * Estilos de los componentes interactivos (gráfico paso a paso y editor de Python).
- * Solo usan variables de Starlight: cambian solos con el modo claro/oscuro y con tema.css.
+ * Estilos de los componentes: lectura, apartados de la lección (riel y fichas), portada,
+ * gráfico paso a paso y editor de Python.
+ * Solo usan variables (de Starlight o de tema.css): cambian solos con el modo claro/oscuro.
+ * Las animaciones se activan solo si la persona no pidió reducir el movimiento.
  */
+
+/* ---------- Lectura ---------- */
+.sl-markdown-content {
+	font-size: var(--mn-texto-cuerpo);
+}
+
+.sl-markdown-content :is(p, li) {
+	text-wrap: pretty;
+}
+
+/* Las fórmulas largas se desplazan en lugar de desbordar en el celular */
+.katex-display {
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding-block: var(--mn-esp-1);
+}
+
+/* ---------- Título de la página ---------- */
+h1#_top {
+	margin-top: var(--mn-esp-3);
+	font-size: var(--mn-texto-titulo);
+	line-height: 1.05;
+	font-weight: 750;
+	letter-spacing: -0.02em;
+	color: var(--sl-color-white);
+	text-wrap: balance;
+}
+
+.leccion__unidad {
+	display: inline-block;
+	margin: var(--mn-esp-3) 0 0;
+	padding: var(--mn-esp-1) 0.6rem;
+	font-size: var(--mn-texto-etiqueta);
+	font-weight: 700;
+	color: var(--sl-color-accent-high);
+	background: var(--sl-color-accent-low);
+	border-radius: 999px;
+}
+
+.leccion__unidad + h1#_top {
+	margin-top: var(--mn-esp-3);
+}
+
+.leccion__bajada {
+	max-width: 38ch;
+	margin-top: var(--mn-esp-3);
+	font-size: var(--mn-texto-bajada);
+	line-height: 1.45;
+	color: var(--sl-color-gray-2);
+	text-wrap: pretty;
+}
+
+/* ---------- Apartados de la lección: el riel ---------- */
+/* Cada apartado es una "estación" del recorrido. El riel se colorea a medida que se lee. */
+.seccion {
+	--riel-x: 1.1rem;
+	position: relative;
+	padding-left: 3.25rem;
+	padding-bottom: var(--mn-esp-6);
+	view-timeline: --tramo block;
+}
+
+.sl-markdown-content .seccion {
+	margin-top: 0;
+}
+
+.sl-markdown-content .seccion:first-child {
+	margin-top: var(--mn-esp-4);
+}
+
+.seccion::before,
+.seccion::after {
+	content: '';
+	position: absolute;
+	left: calc(var(--riel-x) - 1.5px);
+	top: 2.4rem;
+	bottom: -0.2rem;
+	width: 3px;
+	border-radius: 3px;
+	background: var(--mn-riel);
+}
+
+.seccion:has(> .seccion__fase)::before,
+.seccion:has(> .seccion__fase)::after {
+	top: 3.85rem;
+}
+
+/* Tramo recorrido: solo se dibuja (y se anima) si el navegador lo permite y no se pidió menos movimiento */
+.seccion::after {
+	display: none;
+	background: var(--sl-color-accent);
+	transform-origin: top;
+}
+
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.seccion::after {
+			display: block;
+			scale: 1 0;
+			animation: llenar-tramo linear both;
+			animation-timeline: --tramo;
+			animation-range: entry 60% exit 40%;
+		}
+	}
+}
+
+@keyframes llenar-tramo {
+	to {
+		scale: 1 1;
+	}
+}
+
+.seccion:last-child::before,
+.seccion:last-child::after {
+	display: none;
+}
+
+.seccion__fase {
+	margin: 0 0 var(--mn-esp-1);
+	font-size: var(--mn-texto-etiqueta);
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+.seccion__estacion {
+	position: absolute;
+	left: calc(var(--riel-x) - 1.1rem);
+	top: 0.05rem;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	width: 2.2rem;
+	height: 2.2rem;
+	font-family: var(--sl-font-mono);
+	font-size: 0.85rem;
+	font-weight: 700;
+	line-height: 1;
+	color: var(--sl-color-accent);
+	background: var(--sl-color-bg);
+	border: 3px solid var(--sl-color-accent);
+	border-radius: 50%;
+}
+
+.seccion__fase + .seccion__estacion {
+	top: 1.45rem;
+}
+
+/* Estaciones con significado: la forma también cambia, no solo el color */
+.seccion[data-tipo='idea'] .seccion__estacion {
+	color: var(--sl-color-black);
+	background: var(--sl-color-accent);
+}
+
+.seccion[data-tipo='falla'] .seccion__estacion {
+	color: var(--mn-alerta);
+	background: var(--mn-alerta-fondo);
+	border-color: var(--mn-alerta);
+	border-radius: var(--mn-radio-chico);
+}
+
+.seccion[data-tipo='resumen'] .seccion__estacion {
+	color: var(--sl-color-black);
+	background: var(--mn-exito);
+	border-color: var(--mn-exito);
+}
+
+.sl-markdown-content .seccion .sl-heading-wrapper {
+	margin-top: 0;
+}
+
+.seccion h2 {
+	font-size: var(--mn-texto-seccion);
+	font-weight: 720;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+.sl-markdown-content .seccion .sl-heading-wrapper + * {
+	margin-top: var(--mn-esp-3);
+}
+
+/* En el celular el riel se angosta para dejar más espacio al texto */
+@media (max-width: 40rem) {
+	.seccion {
+		--riel-x: 0.85rem;
+		padding-left: 2.5rem;
+	}
+	.seccion__estacion {
+		width: 1.8rem;
+		height: 1.8rem;
+		font-size: 0.75rem;
+		border-width: 2.5px;
+	}
+	.seccion::before,
+	.seccion::after {
+		top: 2rem;
+	}
+	.seccion:has(> .seccion__fase)::before,
+	.seccion:has(> .seccion__fase)::after {
+		top: 3.45rem;
+	}
+}
+
+/* ---------- Fichas de cuaderno: idea, analogía, cuidado y repaso ---------- */
+.sl-markdown-content .destacado {
+	margin-top: var(--mn-esp-3);
+}
+
+.destacado > :first-child {
+	margin-top: 0;
+}
+
+.destacado__etiqueta {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-size: var(--mn-texto-etiqueta);
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.destacado__icono {
+	flex: none;
+}
+
+/* La idea en una frase: cita grande, con serifa */
+.destacado--idea {
+	padding: var(--mn-esp-1) 0 var(--mn-esp-1) var(--mn-esp-4);
+	border-left: 4px solid var(--sl-color-accent);
+}
+
+.destacado--idea p {
+	font-family: var(--mn-serifa);
+	font-size: var(--mn-texto-idea);
+	font-style: italic;
+	line-height: 1.35;
+	color: var(--sl-color-white);
+	text-wrap: balance;
+}
+
+/* Analogía: nota al margen en papel, con borde punteado */
+.destacado--analogia {
+	padding: var(--mn-esp-3) 1.25rem;
+	color: var(--mn-papel-texto);
+	background: var(--mn-papel);
+	border: 1.5px dashed var(--mn-papel-borde);
+	border-radius: var(--mn-esp-1) var(--mn-esp-3) var(--mn-esp-1) var(--mn-esp-3);
+}
+
+.destacado--analogia p {
+	font-size: 1.1rem;
+}
+
+/* ¿Cuándo falla?: advertencia con ícono y la palabra «Cuidado» */
+.destacado--falla {
+	padding: var(--mn-esp-3) 1.25rem;
+	background: var(--mn-alerta-fondo);
+	border-left: 4px solid var(--mn-alerta);
+	border-radius: 0 var(--mn-radio-chico) var(--mn-radio-chico) 0;
+}
+
+.destacado--falla .destacado__etiqueta {
+	color: var(--mn-alerta);
+}
+
+/* Repaso: ficha de estudio con la línea de margen de un cuaderno */
+.destacado--resumen {
+	padding: 1.25rem var(--mn-esp-4) var(--mn-esp-4) 2.75rem;
+	color: var(--mn-papel-texto);
+	background-color: var(--mn-papel);
+	background-image: linear-gradient(
+		to right,
+		transparent 1.6rem,
+		var(--mn-margen) 1.6rem calc(1.6rem + 2px),
+		transparent calc(1.6rem + 2px)
+	);
+	border: 1px solid var(--mn-papel-borde);
+	border-top: 6px solid var(--mn-exito);
+	border-radius: var(--mn-esp-1);
+	box-shadow: var(--mn-sombra);
+}
+
+.destacado--resumen .destacado__etiqueta {
+	color: var(--mn-exito);
+}
+
+.destacado--analogia :is(strong, h3, h4),
+.destacado--resumen :is(strong, h3, h4) {
+	color: inherit;
+}
+
+/* ---------- Portada: unidades como estaciones de una línea ---------- */
+.metro {
+	position: relative;
+	display: grid;
+	gap: 0.75rem;
+	padding: 0;
+	list-style: none;
+}
+
+.metro::before {
+	content: '';
+	position: absolute;
+	left: 1.1rem;
+	top: 1.5rem;
+	bottom: 1.5rem;
+	width: 4px;
+	translate: -2px 0;
+	border-radius: 4px;
+	background: var(--mn-riel);
+}
+
+.sl-markdown-content .metro > li {
+	position: relative;
+	margin: 0;
+	padding-left: var(--mn-esp-6);
+}
+
+/* Estación: vacía si la unidad está en preparación, llena si tiene lecciones */
+.metro__parada::before {
+	content: '';
+	position: absolute;
+	left: 1.1rem;
+	top: 1.35rem;
+	z-index: 1;
+	width: 1.1rem;
+	height: 1.1rem;
+	translate: -50% 0;
+	background: var(--sl-color-bg);
+	border: 3px solid var(--sl-color-gray-4);
+	border-radius: 50%;
+}
+
+.metro__parada[data-estado='disponible']::before {
+	background: var(--sl-color-accent);
+	border-color: var(--sl-color-accent);
+	box-shadow: 0 0 0 4px var(--sl-color-accent-low);
+}
+
+.sl-markdown-content .tarjeta {
+	margin: 0;
+}
+
+.tarjeta {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: baseline;
+	gap: 0.15rem var(--mn-esp-3);
+	padding: 0.9rem 1.15rem;
+	background: var(--mn-superficie);
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: var(--mn-radio);
+	transition:
+		border-color var(--mn-duracion),
+		box-shadow var(--mn-duracion);
+}
+
+.sl-markdown-content .tarjeta > * {
+	grid-column: 1;
+	margin: 0;
+}
+
+.tarjeta__cabecera {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.15rem 0.6rem;
+}
+
+.sl-markdown-content .tarjeta__cabecera > * {
+	margin: 0;
+}
+
+.tarjeta__num {
+	font-family: var(--sl-font-mono);
+	font-size: var(--mn-texto-etiqueta);
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+.sl-markdown-content .tarjeta__titulo {
+	font-size: 1.15rem;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.tarjeta__titulo a {
+	color: var(--sl-color-white);
+	text-decoration: none;
+}
+
+/* Toda la tarjeta lleva a la primera lección; los enlaces de cada lección siguen siendo independientes */
+.tarjeta a.card-link::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.tarjeta a.card-link:focus-visible {
+	outline: none;
+}
+
+.tarjeta:has(a.card-link:focus-visible) {
+	outline: 3px solid var(--sl-color-accent);
+	outline-offset: 3px;
+}
+
+.tarjeta:has(a.card-link:hover) {
+	border-color: var(--sl-color-accent);
+	box-shadow: var(--mn-sombra);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.tarjeta {
+		transition:
+			border-color var(--mn-duracion),
+			box-shadow var(--mn-duracion),
+			translate var(--mn-duracion) ease-out;
+	}
+	.tarjeta:has(a.card-link:hover) {
+		translate: 4px 0;
+	}
+}
+
+.tarjeta__desc {
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-2);
+}
+
+.sl-markdown-content .tarjeta__lecciones {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--mn-esp-2);
+	margin-top: var(--mn-esp-2);
+	padding: 0;
+	list-style: none;
+	font-size: var(--sl-text-sm);
+}
+
+.sl-markdown-content .tarjeta__lecciones li {
+	margin: 0;
+}
+
+.tarjeta__lecciones a {
+	position: relative;
+	z-index: 1;
+	display: inline-block;
+	min-height: 24px;
+	padding: 0.2rem 0.65rem;
+	font-weight: 600;
+	color: var(--sl-color-accent-high);
+	text-decoration: none;
+	background: var(--sl-color-accent-low);
+	border-radius: 999px;
+}
+
+.tarjeta__lecciones a:hover {
+	text-decoration: underline;
+}
+
+.sl-markdown-content .tarjeta__estado {
+	grid-column: 2;
+	grid-row: 1;
+	font-size: var(--mn-texto-etiqueta);
+	font-weight: 700;
+	white-space: nowrap;
+	color: var(--mn-exito);
+}
+
+.metro__parada[data-estado='proxima'] .tarjeta {
+	background: transparent;
+	border-style: dashed;
+}
+
+.metro__parada[data-estado='proxima'] .tarjeta__estado {
+	color: var(--sl-color-gray-3);
+}
+
+@media (max-width: 40rem) {
+	.tarjeta {
+		grid-template-columns: 1fr;
+	}
+	.sl-markdown-content .tarjeta__estado {
+		grid-column: 1;
+		grid-row: auto;
+	}
+}
+
+
+/* Alto contraste de Windows: el riel y las estaciones llenas siguen visibles con colores del sistema */
+@media (forced-colors: active) {
+	.seccion::before,
+	.metro::before {
+		background: CanvasText;
+	}
+	.metro__parada[data-estado='disponible']::before,
+	.seccion[data-tipo='idea'] .seccion__estacion,
+	.seccion[data-tipo='resumen'] .seccion__estacion {
+		forced-color-adjust: none;
+		color: Canvas;
+		background: Highlight;
+		border-color: Highlight;
+	}
+}
 
 /* ---------- Gráfico paso a paso ---------- */
 .explorador {
 	container-type: inline-size;
 	margin: 1.5rem 0;
 	padding: 1rem;
+	background: var(--mn-superficie);
 	border: 1px solid var(--sl-color-gray-5);
-	border-radius: 0.5rem;
+	border-radius: var(--mn-radio);
 }
 
 .explorador figcaption {

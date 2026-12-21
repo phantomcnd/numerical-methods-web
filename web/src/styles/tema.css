@@ -1,37 +1,109 @@
 /*
- * Tema del sitio: el ÚNICO archivo de estilos propio.
- * Solo ajusta variables de Starlight; no reescribe componentes.
- * Un color de acento (azul petróleo) y grises neutros.
- * Contraste verificado para WCAG AA (texto 4.5:1).
+ * Tema del sitio: SOLO variables (colores, letras, tamaños y espacios).
+ * Los componentes (componentes.css) usan estas variables y nunca colores sueltos.
+ *
+ * Identidad «Ruta + fichas de cuaderno»:
+ *   - base fría y neutra, un acento azul petróleo para el recorrido (riel, estaciones, enlaces);
+ *   - ámbar = cuidado, verde = repaso / listo (siempre acompañados de ícono o texto, nunca solo color);
+ *   - las fichas (idea, analogía, repaso) usan un tono papel cálido y una letra con serifa.
+ * Contraste verificado para WCAG 2.2 AA: texto ≥ 4.5:1, bordes de componentes ≥ 3:1.
  */
 
-/* Tema oscuro (por defecto en Starlight) */
+/* ---------- Tema oscuro (por defecto en Starlight) ---------- */
 :root {
-	--sl-color-accent-low: #0f3337;
-	--sl-color-accent: #2a8b95;
-	--sl-color-accent-high: #b3e3e7;
+	--sl-color-bg: #0f141a;
+	--sl-color-bg-nav: #0f141a;
+	--sl-color-bg-sidebar: #0f141a;
+	--sl-color-black: #0f141a;
+	--sl-color-white: #eef2f6;
+	--sl-color-gray-1: #dbe2e9;
+	--sl-color-gray-2: #b3bec9;
+	--sl-color-gray-3: #8d9aa7;
+	--sl-color-gray-4: #5f6d7b;
+	--sl-color-gray-5: #2e3a46;
+	--sl-color-gray-6: #1a222b;
+	--sl-color-hairline: #222c36;
+	--sl-color-hairline-shade: #222c36;
+	--sl-color-hairline-light: #2b3743;
 
+	--sl-color-accent-low: #0c3236;
+	--sl-color-accent: #38b6c1;
+	--sl-color-accent-high: #aee8ed;
+
+	/* Colores propios */
+	--mn-superficie: #151b22;     /* tarjetas */
+	--mn-riel: #2c3742;           /* riel sin recorrer */
+	--mn-alerta: #f5b342;         /* cuidado */
+	--mn-alerta-fondo: #2c2412;
+	--mn-exito: #5fd39a;          /* repaso, disponible */
+	--mn-exito-fondo: #10291d;
+	--mn-papel: #1d1b18;          /* fichas de cuaderno */
+	--mn-papel-texto: #f1ebe0;
+	--mn-papel-borde: #6b6458;
+	--mn-margen: rgb(239 138 106 / 0.45); /* línea de margen de la ficha (decorativa) */
+	--mn-sombra: 0 10px 24px -18px rgb(0 0 0 / 0.7);
+}
+
+/* ---------- Tema claro ---------- */
+:root[data-theme='light'] {
+	--sl-color-bg: #f5f7f9;
+	--sl-color-bg-nav: #f5f7f9;
+	--sl-color-bg-sidebar: #f5f7f9;
+	--sl-color-black: #f5f7f9;
+	--sl-color-white: #121a21;
+	--sl-color-gray-1: #1f2a33;
+	--sl-color-gray-2: #3a4652;
+	--sl-color-gray-3: #55626f;
+	--sl-color-gray-4: #7d8b98;
+	--sl-color-gray-5: #cdd6de;
+	--sl-color-gray-6: #e7ecf0;
+	--sl-color-gray-7: #f0f3f6;
+	--sl-color-hairline: #dde4ea;
+	--sl-color-hairline-shade: #dde4ea;
+	--sl-color-hairline-light: #e6ebf0;
+
+	--sl-color-accent-low: #d4eef0;
+	--sl-color-accent: #0e6a73;
+	--sl-color-accent-high: #073d42;
+
+	--mn-superficie: #ffffff;
+	--mn-riel: #c9d3dc;
+	--mn-alerta: #8a5a00;
+	--mn-alerta-fondo: #fdf3dc;
+	--mn-exito: #17703f;
+	--mn-exito-fondo: #e3f5ea;
+	--mn-papel: #fffcf5;
+	--mn-papel-texto: #1d1b18;
+	--mn-papel-borde: #8c8578;
+	--mn-margen: rgb(194 65 12 / 0.35);
+	--mn-sombra: 0 10px 24px -18px rgb(18 26 33 / 0.35);
+}
+
+/* ---------- Letras, tamaños y espacios (iguales en ambos temas) ---------- */
+:root {
 	--sl-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	--sl-font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+	--mn-serifa: 'Iowan Old Style', Charter, 'Sitka Text', Cambria, Georgia, serif;
 	--sl-line-height: 1.65;
 	--sl-content-width: 45rem; /* ~68 caracteres por línea */
-}
 
-/* Tema claro */
-:root[data-theme='light'] {
-	--sl-color-accent-low: #d3ecee;
-	--sl-color-accent: #1f6f78;
-	--sl-color-accent-high: #0f3d42;
-}
+	/* Escala tipográfica: crece con la pantalla, entre un mínimo y un máximo (en rem, respeta el zoom) */
+	--mn-texto-cuerpo: 1.0625rem; /* 17 px */
+	--mn-texto-titulo: clamp(2.2rem, 1.6rem + 2.4vw, 3.3rem);
+	--mn-texto-bajada: clamp(1.125rem, 1rem + 0.5vw, 1.3rem);
+	--mn-texto-seccion: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
+	--mn-texto-idea: clamp(1.35rem, 1.1rem + 0.9vw, 1.8rem);
+	--mn-texto-etiqueta: 0.75rem;
 
-/* Tamaño de lectura cómodo */
-.sl-markdown-content {
-	font-size: 1.0625rem; /* 17 px */
-}
+	/* Espacios: 4 · 8 · 16 · 24 · 32 · 48 px */
+	--mn-esp-1: 0.25rem;
+	--mn-esp-2: 0.5rem;
+	--mn-esp-3: 1rem;
+	--mn-esp-4: 1.5rem;
+	--mn-esp-5: 2rem;
+	--mn-esp-6: 3rem;
 
-/* Las fórmulas largas se desplazan en lugar de desbordar en el celular */
-.katex-display {
-	overflow-x: auto;
-	overflow-y: hidden;
-	padding-block: 0.25rem;
+	--mn-radio: 0.75rem;
+	--mn-radio-chico: 0.375rem;
+	--mn-duracion: 0.2s;
 }
