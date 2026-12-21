@@ -1,0 +1,8 @@
+titulo: Transformaciones en gráficos 3D
+area: Gráficos por computadora
+descripcion: >-
+  Mover, rotar y escalar objetos en un videojuego o en un programa de diseño es
+  multiplicar sus puntos por matrices. Para volver atrás (por ejemplo, saber qué
+  objeto quedó bajo el mouse) se usa la matriz inversa, que se calcula con
+  Gauss-Jordan o con LU.
+enlace: https://en.wikipedia.org/wiki/Transformation_matrix

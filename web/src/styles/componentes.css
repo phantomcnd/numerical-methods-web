@@ -21,6 +21,13 @@
 	padding-block: var(--mn-esp-1);
 }
 
+.katex-display:focus-visible,
+.sl-markdown-content table:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+	border-radius: var(--mn-radio-chico);
+}
+
 /* ---------- Título de la página ---------- */
 h1#_top {
 	margin-top: var(--mn-esp-3);
@@ -718,6 +725,12 @@ h1#_top {
 	margin: 0.5rem 0 0;
 	font-size: var(--sl-text-sm);
 	color: var(--sl-color-gray-2);
+}
+
+/* La salida parte las líneas largas (listas de números) en vez de ensanchar la página. */
+.editor__salida {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 
 .editor__salida:empty {

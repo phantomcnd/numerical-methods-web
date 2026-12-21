@@ -1,0 +1,9 @@
+titulo: Columnas casi repetidas en aprendizaje automático
+area: Ciencia de datos
+descripcion: >-
+  Si dos columnas de datos dicen casi lo mismo (por ejemplo, la temperatura en
+  °C y en °F con un poco de ruido), el sistema que ajusta un modelo lineal queda
+  mal condicionado y los coeficientes cambian muchísimo con cambios mínimos en
+  los datos. SciPy, que usan librerías como scikit-learn, lo avisa con la
+  advertencia «Ill-conditioned matrix».
+enlace: https://en.wikipedia.org/wiki/Multicollinearity

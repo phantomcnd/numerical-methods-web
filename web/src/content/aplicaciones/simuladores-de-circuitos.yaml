@@ -1,0 +1,7 @@
+titulo: Simuladores de circuitos (SPICE)
+area: Electrónica
+descripcion: >-
+  Las leyes de Kirchhoff convierten un circuito en un sistema de ecuaciones
+  lineales. Los simuladores como SPICE factorizan la matriz con LU y la reutilizan
+  muchas veces mientras recorren el tiempo, cambiando solo el lado derecho.
+enlace: https://en.wikipedia.org/wiki/SPICE

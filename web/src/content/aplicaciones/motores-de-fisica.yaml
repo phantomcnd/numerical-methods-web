@@ -1,0 +1,8 @@
+titulo: Motores de física de videojuegos
+area: Videojuegos
+descripcion: >-
+  Cuando muchos objetos se apoyan unos sobre otros, el motor de física tiene que
+  resolver a la vez todas las fuerzas de contacto. Motores como Box2D lo hacen
+  con iteraciones al estilo Gauss-Seidel: corrigen un contacto a la vez usando
+  los valores más recientes, unas pocas vueltas por cuadro.
+enlace: https://box2d.org/publications/

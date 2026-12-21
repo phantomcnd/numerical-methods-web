@@ -1,0 +1,8 @@
+titulo: Simulación de fluidos en la tarjeta gráfica
+area: Videojuegos
+descripcion: >-
+  Para que el humo y el agua no se "compriman", la simulación resuelve en cada
+  cuadro un sistema enorme (una ecuación por celda). En la tarjeta gráfica se usa
+  Jacobi: como cada celda solo necesita los valores anteriores, miles de celdas
+  se calculan al mismo tiempo, en paralelo.
+enlace: https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-38-fast-fluid-dynamics-simulation-gpu

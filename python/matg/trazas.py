@@ -39,6 +39,7 @@ from matg.raices import (
     punto_fijo_tabla,
     secante_tabla,
 )
+from matg.sistemas import factorizar_lu, gauss_seidel, jacobi, numero_condicion, resolver_lu
 
 DECIMALES = 6
 
@@ -289,6 +290,252 @@ def traza_u02_secante():
     }
 
 
+# ---------- Unidad 3: con 2 incógnitas, cada ecuación es una recta ----------
+
+
+def _texto_ecuacion(a, b, c):
+    """a·x + b·y = c como texto legible: '2x − y = 0'."""
+
+    def termino(coef, var, primero):
+        if coef == 0:
+            return ""
+        signo = "−" if coef < 0 else ("" if primero else "+")
+        valor = abs(coef)
+        numero = "" if valor == 1 else f"{valor:g}"
+        return f"{signo} {numero}{var}".strip() if not primero else f"{signo}{numero}{var}"
+
+    partes = [t for t in (termino(a, "x", True), termino(b, "y", a == 0)) if t]
+    izquierda = " ".join(partes) if partes else "0"
+    derecha = f"{c:g}".replace("-", "−")
+    return f"{izquierda} = {derecha}"
+
+
+def _recta_ecuacion(a, b, c, ejes):
+    """Segmento de la recta a·x + b·y = c dentro de los ejes (vertical si b = 0)."""
+    (x0, x1), (y0, y1) = ejes["x"], ejes["y"]
+    if b == 0:
+        return {"x": [_r(c / a), _r(c / a)], "y": [y0, y1]}
+    return {"x": [x0, x1], "y": [_r((c - a * x0) / b), _r((c - a * x1) / b)]}
+
+
+def _pasos_rectas(estados, ejes, punto=None):
+    """Un paso por estado (ecuaciones, explicación, operación): dibuja las rectas actuales."""
+    pasos = []
+    for i, (ecuaciones, explicacion, operacion) in enumerate(estados):
+        marcas = [{"tipo": "curva", **_recta_ecuacion(a, b, c, ejes)} for a, b, c in ecuaciones]
+        if punto:
+            marcas.append(_punto(punto[0], punto[1], "solución" if i == len(estados) - 1 else None))
+        fila = [i, operacion] + [_texto_ecuacion(*e) for e in ecuaciones]
+        pasos.append({"fila": fila, "explicacion": explicacion, "marcas": marcas})
+    return pasos
+
+
+EJES_U3 = {"x": [-1, 3.5], "y": [-1.6, 4]}
+SISTEMA_2X2 = [(1, 1, 3), (2, -1, 0)]  # x + y = 3, 2x − y = 0 → (1, 2)
+
+
+def _rectas_fijas(ecuaciones, ejes, estilo="referencia"):
+    return [
+        {"etiqueta": f"ecuación {i} al inicio", **_recta_ecuacion(a, b, c, ejes), "estilo": estilo}
+        for i, (a, b, c) in enumerate(ecuaciones, start=1)
+    ]
+
+
+def traza_u03_gauss():
+    estados = [
+        (
+            SISTEMA_2X2,
+            "Inicio: cada ecuación es una recta. La solución es el punto donde se cruzan.",
+            "—",
+        ),
+        (
+            [(1, 1, 3), (0, -3, -6)],
+            "Restamos 2 veces la ecuación 1 a la ecuación 2: desaparece la x. La recta 2 gira "
+            "y queda horizontal, pero sigue pasando por el mismo cruce.",
+            "E2 − 2·E1",
+        ),
+        (
+            [(1, 1, 3), (0, -3, -6)],
+            "Sustitución hacia atrás: de −3y = −6 sale y = 2; en x + y = 3 queda x = 1. "
+            "La solución es (1, 2).",
+            "despejar",
+        ),
+    ]
+    return {
+        "titulo": "Con 2 incógnitas se puede dibujar: Gauss en x + y = 3, 2x − y = 0",
+        "ejes": EJES_U3,
+        "curvas": _rectas_fijas(SISTEMA_2X2, EJES_U3),
+        "columnas": ["Paso", "Operación", "Ecuación 1", "Ecuación 2"],
+        "pasos": _pasos_rectas(estados, EJES_U3, (1, 2)),
+    }
+
+
+def traza_u03_gauss_jordan():
+    estados = [
+        (SISTEMA_2X2, "Inicio: dos rectas que se cruzan en la solución.", "—"),
+        (
+            [(1, 1, 3), (0, -3, -6)],
+            "Eliminamos la x de la ecuación 2 (E2 − 2·E1): su recta queda horizontal.",
+            "E2 − 2·E1",
+        ),
+        (
+            [(1, 1, 3), (0, 1, 2)],
+            "Dividimos la ecuación 2 por −3 para que su pivote sea 1: y = 2.",
+            "E2 ÷ (−3)",
+        ),
+        (
+            [(1, 0, 1), (0, 1, 2)],
+            "Gauss-Jordan también elimina HACIA ARRIBA: E1 − E2 deja x = 1. "
+            "Ahora una recta es vertical y la otra horizontal: la solución se lee directamente.",
+            "E1 − E2",
+        ),
+    ]
+    return {
+        "titulo": "Con 2 incógnitas se puede dibujar: Gauss-Jordan en x + y = 3, 2x − y = 0",
+        "ejes": EJES_U3,
+        "curvas": _rectas_fijas(SISTEMA_2X2, EJES_U3),
+        "columnas": ["Paso", "Operación", "Ecuación 1", "Ecuación 2"],
+        "pasos": _pasos_rectas(estados, EJES_U3, (1, 2)),
+    }
+
+
+def traza_u03_lu():
+    A = [[1, 1], [2, -1]]
+    L, U = factorizar_lu(A)
+    pasos = []
+    for i, b in enumerate([[3, 0], [4, 2], [1, 5]], start=1):
+        x, y = resolver_lu(L, U, b)
+        ecuaciones = [(1, 1, b[0]), (2, -1, b[1])]
+        explicacion = (
+            f"b = ({b[0]:g}, {b[1]:g}): con la MISMA factorización L·U, dos sustituciones dan "
+            f"x = {x:g}, y = {y:g}. Las rectas se desplazan sin girar, porque A no cambió."
+        )
+        marcas = [
+            {"tipo": "curva", **_recta_ecuacion(a, bb, c, EJES_U3)} for a, bb, c in ecuaciones
+        ]
+        marcas.append(_punto(x, y, f"({x:g}, {y:g})"))
+        pasos.append(
+            {
+                "fila": [i, f"({b[0]:g}, {b[1]:g})", _r(x), _r(y)],
+                "explicacion": explicacion,
+                "marcas": marcas,
+            }
+        )
+    return {
+        "titulo": "Una factorización, muchos b: A = [[1, 1], [2, −1]] con tres b distintos",
+        "ejes": EJES_U3,
+        "curvas": _rectas_fijas(SISTEMA_2X2, EJES_U3),
+        "columnas": ["Paso", "b", "x", "y"],
+        "pasos": pasos,
+    }
+
+
+def traza_u03_condicion():
+    A = [[1, 1], [1, 1.01]]
+    ejes = {"x": [-1, 3], "y": [-1, 3]}
+    condicion = numero_condicion(A)
+    pasos = []
+    for i, b2 in enumerate([2.01, 2.02, 2.00], start=1):
+        det = A[0][0] * A[1][1] - A[0][1] * A[1][0]
+        x = (2 * A[1][1] - A[0][1] * b2) / det
+        y = (A[0][0] * b2 - A[1][0] * 2) / det
+        if i == 1:
+            explicacion = (
+                f"Original: las rectas son casi paralelas y se cruzan en (1, 1). "
+                f"Número de condición ≈ {condicion:.0f}."
+            )
+        else:
+            explicacion = (
+                f"Cambiamos b₂ de 2.01 a {b2:.2f} (menos de 0.5 %): el cruce salta hasta "
+                f"({x:.3g}, {y:.3g}). Un error minúsculo en los datos, "
+                "un error enorme en la solución."
+            )
+        marcas = [
+            {"tipo": "curva", **_recta_ecuacion(1, 1, 2, ejes)},
+            {"tipo": "curva", **_recta_ecuacion(1, 1.01, b2, ejes)},
+            _punto(x, y, f"({x:.3g}, {y:.3g})"),
+        ]
+        pasos.append(
+            {"fila": [i, f"{b2:.2f}", _r(x), _r(y)], "explicacion": explicacion, "marcas": marcas}
+        )
+    return {
+        "titulo": "Sistema mal condicionado: x + y = 2, x + 1.01y = b₂ (rectas casi paralelas)",
+        "ejes": ejes,
+        "curvas": _rectas_fijas([(1, 1, 2), (1, 1.01, 2.01)], ejes),
+        "columnas": ["Paso", "b₂", "x", "y"],
+        "pasos": pasos,
+    }
+
+
+SISTEMA_ITERATIVO = ([[4, 1], [1, 3]], [6, 7])  # 4x + y = 6, x + 3y = 7 → (1, 2)
+EJES_ITERATIVOS = {"x": [-0.2, 2.2], "y": [-0.2, 2.8]}
+
+
+def _traza_iterativa(nombre, resultado, caminos, explicar):
+    A, b = SISTEMA_ITERATIVO
+    pasos = []
+    camino = [(0.0, 0.0)]
+    for i, it in enumerate(resultado, start=1):
+        camino += caminos(it)
+        x, y = it["x"]
+        pasos.append(
+            {
+                "fila": [i, _r(x), _r(y), _r(it["cambio"])],
+                "explicacion": explicar(i, it),
+                "marcas": [
+                    {
+                        "tipo": "curva",
+                        "x": [_r(p[0]) for p in camino],
+                        "y": [_r(p[1]) for p in camino],
+                    },
+                    _punto(x, y, f"paso {i}" if i <= 2 else None),
+                ],
+            }
+        )
+    curvas = [
+        {"etiqueta": f"ecuación {i}", **_recta_ecuacion(*A[i - 1], b[i - 1], EJES_ITERATIVOS)}
+        for i in (1, 2)
+    ]
+    return {
+        "titulo": f"Con 2 incógnitas se puede dibujar: {nombre} en 4x + y = 6, x + 3y = 7",
+        "ejes": EJES_ITERATIVOS,
+        "curvas": curvas,
+        "columnas": ["Iteración", "x", "y", "cambio"],
+        "pasos": pasos,
+    }
+
+
+def traza_u03_jacobi():
+    A, b = SISTEMA_ITERATIVO
+    _, iteraciones = jacobi(A, b, [0, 0], 0.01)
+
+    def explicar(i, it):
+        x, y = it["x"]
+        return (
+            f"Iteración {i}: x se despeja de la ecuación 1 y y de la ecuación 2, las dos con los "
+            f"valores ANTERIORES. Nuevo punto: ({x:.4g}, {y:.4g}). Cambio: {it['cambio']:.3g}."
+        )
+
+    return _traza_iterativa("Jacobi", iteraciones, lambda it: [tuple(it["x"])], explicar)
+
+
+def traza_u03_gauss_seidel():
+    A, b = SISTEMA_ITERATIVO
+    _, iteraciones = gauss_seidel(A, b, [0, 0], 0.01)
+
+    def explicar(i, it):
+        x, y = it["x"]
+        return (
+            f"Iteración {i}: primero x (con la y anterior): el camino va de lado hasta la recta 1. "
+            f"Luego y, YA con la x nueva: sube o baja hasta la recta 2. "
+            f"Punto: ({x:.4g}, {y:.4g}). Cambio: {it['cambio']:.3g}."
+        )
+
+    return _traza_iterativa(
+        "Gauss-Seidel", iteraciones, lambda it: [tuple(p) for p in it["intermedios"]], explicar
+    )
+
+
 def traza_u07_calor_explicito():
     u0, lam, pasos = [100, 25, 25, 25, 50], 0.25, 20
     xs = [0, 0.25, 0.5, 0.75, 1]
@@ -328,6 +575,12 @@ TRAZAS = {
     "u02_punto_fijo": traza_u02_punto_fijo,
     "u02_newton_raphson": traza_u02_newton_raphson,
     "u02_secante": traza_u02_secante,
+    "u03_gauss": traza_u03_gauss,
+    "u03_gauss_jordan": traza_u03_gauss_jordan,
+    "u03_lu": traza_u03_lu,
+    "u03_condicion": traza_u03_condicion,
+    "u03_jacobi": traza_u03_jacobi,
+    "u03_gauss_seidel": traza_u03_gauss_seidel,
     "u07_calor_explicito": traza_u07_calor_explicito,
 }
 
