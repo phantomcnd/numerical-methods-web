@@ -1,0 +1,2 @@
+termino: "Tolerancia"
+definicion: "El error máximo que aceptamos. Cuando el método se acerca más que eso a la respuesta, se detiene."

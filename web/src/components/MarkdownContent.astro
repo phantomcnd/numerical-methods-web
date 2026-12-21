@@ -1,0 +1,12 @@
+---
+// Override de Starlight: igual que el original, más los scripts de los componentes interactivos.
+// Los scripts son pequeños; Pyodide (Python en el navegador) solo se descarga al pulsar «Ejecutar».
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+---
+
+<Default><slot /></Default>
+
+<script>
+	import '../scripts/explorador-iteraciones';
+	import '../scripts/editor-python';
+</script>

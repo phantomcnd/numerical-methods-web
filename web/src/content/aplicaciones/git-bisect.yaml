@@ -1,0 +1,8 @@
+titulo: git bisect
+area: Depuración
+descripcion: >-
+  Cuando un error apareció en algún commit entre cientos, git bisect parte el
+  historial a la mitad, preguntas si el error está presente y repite con la
+  mitad culpable. Es exactamente el método de la bisección aplicado a commits:
+  1000 commits se revisan en unas 10 pruebas.
+enlace: https://git-scm.com/docs/git-bisect

@@ -1,0 +1,235 @@
+/*
+ * Estilos de los componentes interactivos (gráfico paso a paso y editor de Python).
+ * Solo usan variables de Starlight: cambian solos con el modo claro/oscuro y con tema.css.
+ */
+
+/* ---------- Gráfico paso a paso ---------- */
+.explorador {
+	container-type: inline-size;
+	margin: 1.5rem 0;
+	padding: 1rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.5rem;
+}
+
+.explorador figcaption {
+	font-weight: 600;
+	margin-bottom: 0.75rem;
+}
+
+/* Reserva el espacio del gráfico (proporción 640 × 360) antes de que el script lo dibuje,
+   para que la página no salte. Sin JavaScript no se reserva nada. */
+@media (scripting: enabled) {
+	.explorador__lienzo {
+		aspect-ratio: 640 / 360;
+	}
+}
+
+.explorador__grafico {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.explorador__grafico text {
+	font-size: 13px;
+	fill: var(--sl-color-gray-2);
+	font-family: var(--sl-font);
+}
+
+.explorador__grafico .rejilla {
+	stroke: var(--sl-color-gray-6);
+	stroke-width: 1;
+}
+
+.explorador__grafico .cero {
+	stroke: var(--sl-color-gray-3);
+	stroke-width: 1.5;
+}
+
+.explorador__grafico .curva,
+.explorador__grafico .curva-paso {
+	fill: none;
+	stroke: var(--sl-color-white);
+	stroke-width: 2.5;
+}
+
+/* Curva que cambia en cada paso (p. ej., la temperatura en la ecuación del calor) */
+.explorador__grafico .curva-paso {
+	stroke: var(--sl-color-accent);
+	stroke-width: 3;
+}
+
+/* Curva de referencia fija (p. ej., el estado final): punteada y tenue */
+.explorador__grafico .curva.referencia {
+	stroke: var(--sl-color-gray-3);
+	stroke-width: 2;
+	stroke-dasharray: 6 5;
+}
+
+.explorador__grafico .intervalo {
+	fill: var(--sl-color-accent-low);
+	opacity: 0.6;
+}
+
+.explorador__grafico .linea-v {
+	stroke: var(--sl-color-accent-high);
+	stroke-width: 1.5;
+	stroke-dasharray: 5 4;
+}
+
+.explorador__grafico .punto {
+	fill: var(--sl-color-accent);
+	stroke: var(--sl-color-white);
+	stroke-width: 2;
+}
+
+.explorador__grafico .etiqueta {
+	font-size: 15px;
+	font-weight: 700;
+	fill: var(--sl-color-white);
+}
+
+.explorador__leyenda {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.25rem;
+	margin: 0.5rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-2);
+}
+
+.explorador__leyenda li {
+	margin: 0;
+}
+
+.explorador__controles {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+	margin-top: 0.75rem;
+}
+
+.explorador__controles input[type='range'] {
+	flex: 1 1 10rem;
+	accent-color: var(--sl-color-accent);
+}
+
+.explorador__explicacion {
+	flex-basis: 100%;
+	margin: 0.25rem 0 0;
+	min-height: 3.3em; /* evita saltos de diseño al cambiar de paso */
+}
+
+.explorador__tabla {
+	overflow-x: auto;
+	margin-top: 0.75rem;
+}
+
+.explorador__tabla th {
+	white-space: nowrap;
+}
+
+.explorador__tabla tbody tr {
+	cursor: pointer;
+}
+
+.explorador__tabla tr[aria-current='step'] td {
+	background: var(--sl-color-accent-low);
+	font-weight: 600;
+}
+
+/* En pantallas angostas el SVG se reduce: se agranda el texto (en unidades del dibujo)
+   para que siga siendo legible, y el deslizador ocupa toda la fila. */
+@container (max-width: 520px) {
+	.explorador__grafico text {
+		font-size: 24px;
+	}
+	.explorador__grafico .etiqueta {
+		font-size: 28px;
+	}
+	.explorador__controles input[type='range'] {
+		flex-basis: 100%;
+		order: -1;
+	}
+	.explorador__controles label {
+		flex-basis: 100%;
+		order: -2;
+	}
+}
+
+/* ---------- Editor de Python ---------- */
+.editor label {
+	font-weight: 600;
+}
+
+.editor__ayuda {
+	margin: 0.25rem 0 0.5rem;
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-3);
+}
+
+.editor textarea {
+	width: 100%;
+	font-family: var(--sl-font-mono);
+	font-size: 0.9rem;
+	line-height: 1.5;
+	tab-size: 4;
+	padding: 0.75rem;
+	color: var(--sl-color-white);
+	background: var(--sl-color-gray-6);
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 0.5rem;
+	resize: vertical;
+}
+
+.editor__acciones {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+}
+
+.editor__estado {
+	margin: 0.5rem 0 0;
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-2);
+}
+
+.editor__salida:empty {
+	display: none;
+}
+
+/* ---------- Botones de ambos componentes ---------- */
+.explorador__controles button,
+.editor__acciones button {
+	font: inherit;
+	font-size: var(--sl-text-sm);
+	padding: 0.4rem 0.9rem;
+	color: var(--sl-color-white);
+	background: transparent;
+	border: 1px solid var(--sl-color-gray-3);
+	border-radius: 0.375rem;
+	cursor: pointer;
+}
+
+.editor__acciones button[data-accion='ejecutar'] {
+	color: var(--sl-color-black);
+	background: var(--sl-color-accent-high);
+	border-color: var(--sl-color-accent-high);
+	font-weight: 600;
+}
+
+.explorador__controles button:hover,
+.editor__acciones button:hover:not(:disabled) {
+	border-color: var(--sl-color-accent);
+}
+
+.editor__acciones button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}

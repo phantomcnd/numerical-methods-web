@@ -1,0 +1,42 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import react from '@astrojs/react';
+import keystatic from '@keystatic/astro';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import { unified } from '@astrojs/markdown-remark';
+import { leerSitio, construirSidebar } from './src/lib/contenido.mjs';
+import remarkTablasKeystatic from './src/lib/remark-tablas-keystatic.mjs';
+import remarkLeccion from './src/lib/remark-leccion.mjs';
+
+// El panel de edición (Keystatic) solo existe mientras se trabaja en local con `npm run dev`.
+// El sitio publicado es 100 % estático.
+const enDesarrollo = process.argv.includes('dev');
+const sitio = leerSitio();
+
+export default defineConfig({
+	// Cambiar cuando exista el repositorio en GitHub (ver README.md, sección "Publicar").
+	// site: 'https://USUARIO.github.io',
+	// base: '/metodos-numericos',
+	// Fórmulas: $...$ en línea y $$...$$ en bloque, dibujadas con KaTeX al compilar.
+	markdown: {
+		processor: unified({ remarkPlugins: [remarkTablasKeystatic, remarkMath, remarkLeccion], rehypePlugins: [rehypeKatex] }),
+	},
+	integrations: [
+		starlight({
+			title: sitio.titulo,
+			description: sitio.descripcion,
+			defaultLocale: 'root',
+			locales: { root: { label: 'Español', lang: 'es' } },
+			customCss: ['katex/dist/katex.min.css', './src/styles/tema.css', './src/styles/componentes.css'],
+			// Única pieza de Starlight reemplazada: agrega los scripts del gráfico y del editor.
+			components: { MarkdownContent: './src/components/MarkdownContent.astro' },
+			lastUpdated: true,
+			// El menú se arma solo a partir de las unidades y lecciones editadas en el panel.
+			sidebar: construirSidebar(),
+		}),
+		react(),
+		...(enDesarrollo ? [keystatic()] : []),
+	],
+});

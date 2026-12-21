@@ -1,0 +1,6 @@
+titulo: Humo y fluidos en videojuegos
+area: Videojuegos
+descripcion: >-
+  Los simuladores de humo, fuego y agua dividen el espacio en celdas. Uno de sus
+  pasos es la difusión: la densidad y la velocidad se reparten entre celdas
+  vecinas, igual que la temperatura en la barra.

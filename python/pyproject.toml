@@ -1,0 +1,20 @@
+[project]
+name = "matg"
+version = "0.1.0"
+description = "Métodos numéricos explicados desde cero: código simple y probado."
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0", "matplotlib>=3.8", "sympy>=1.13"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

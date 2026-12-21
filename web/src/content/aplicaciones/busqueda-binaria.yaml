@@ -1,0 +1,7 @@
+titulo: Búsqueda binaria
+area: Algoritmos
+descripcion: >-
+  Buscar un valor en una lista ordenada mirando siempre el elemento del medio y
+  descartando la mitad que no sirve. Es la base de índices de bases de datos y de
+  funciones como bisect en Python.
+enlace: https://docs.python.org/3/library/bisect.html

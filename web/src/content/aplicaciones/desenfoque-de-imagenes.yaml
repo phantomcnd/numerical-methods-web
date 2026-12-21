@@ -1,0 +1,8 @@
+titulo: Desenfoque de imágenes
+area: Procesamiento de imágenes
+descripcion: >-
+  Desenfocar una imagen es hacer que cada píxel se acerque al promedio de sus
+  vecinos. Repetir esa operación es la ecuación del calor en dos dimensiones:
+  el desenfoque gaussiano equivale a dejar que el "calor" (el brillo) se
+  difunda durante un tiempo.
+enlace: https://en.wikipedia.org/wiki/Gaussian_blur
