@@ -26,5 +26,16 @@ for (const nombre of fs.readdirSync(DIR).filter((n) => /\.mdx?$/.test(n))) {
 	}
 }
 
+// Enlaces internos absolutos ("](/...") se rompen en GitHub Pages, que publica en una subcarpeta.
+const DIR_DOCS = path.resolve(import.meta.dirname, '../src/content/docs');
+const archivosDocs = fs.readdirSync(DIR_DOCS, { recursive: true }).filter((n) => /\.mdx?$/.test(n));
+for (const nombre of archivosDocs) {
+	const texto = fs.readFileSync(path.join(DIR_DOCS, nombre), 'utf8');
+	for (const [enlace] of texto.matchAll(/\]\(\/[^)]*\)/g)) {
+		console.error(`✗ ${nombre}: enlace absoluto ${enlace}. Usa uno relativo, p. ej. ](../otra-leccion/)`);
+		errores++;
+	}
+}
+
 if (errores) process.exit(1);
 console.log('✓ Todas las lecciones publicadas tienen sus 12 apartados.');

@@ -102,11 +102,15 @@ cd python && .venv\Scripts\pytest -q          # algoritmos y ejemplos
 
 `npm run build` **falla con un mensaje claro** si una lección enlaza una unidad, aplicación o referencia que no existe, o si falta un campo obligatorio.
 
-## Publicar (una sola vez)
+## Publicación
 
-1. Crea un repositorio en GitHub y sube este proyecto.
-2. En GitHub: *Settings → Pages → Source: GitHub Actions*.
-3. En `web/astro.config.mjs`, descomenta y completa `site` y `base` con tu usuario y el nombre del repositorio.
+- Repositorio: https://github.com/phantomcnd/numerical-methods-web
+- Sitio: **https://phantomcnd.github.io/numerical-methods-web/**
+- Cada `git push` a `main` ejecuta las pruebas y, si pasan, publica el sitio (GitHub Actions).
+- Configuración única en GitHub: *Settings → Pages → Source: GitHub Actions*.
+
+> El sitio vive en una subcarpeta (`/numerical-methods-web/`). En las lecciones usa enlaces
+> **relativos** (`](../otra-leccion/)`), nunca `](/...)`: `npm run check` rechaza los absolutos.
 
 ## Reglas para mantenerlo simple
 

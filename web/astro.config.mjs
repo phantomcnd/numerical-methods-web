@@ -16,9 +16,9 @@ const enDesarrollo = process.argv.includes('dev');
 const sitio = leerSitio();
 
 export default defineConfig({
-	// Cambiar cuando exista el repositorio en GitHub (ver README.md, sección "Publicar").
-	// site: 'https://USUARIO.github.io',
-	// base: '/metodos-numericos',
+	// Dirección pública en GitHub Pages: https://phantomcnd.github.io/numerical-methods-web/
+	site: 'https://phantomcnd.github.io',
+	base: '/numerical-methods-web',
 	// Fórmulas: $...$ en línea y $$...$$ en bloque, dibujadas con KaTeX al compilar.
 	markdown: {
 		processor: unified({ remarkPlugins: [remarkTablasKeystatic, remarkMath, remarkLeccion], rehypePlugins: [rehypeKatex] }),
