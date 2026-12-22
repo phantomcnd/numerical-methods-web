@@ -1,0 +1,8 @@
+titulo: Simulación térmica de chips
+area: Diseño de hardware
+descripcion: >-
+  Antes de fabricar un procesador se simula cuánto se calienta cada zona. Las
+  herramientas resuelven la ecuación del calor con millones de puntos y usan
+  métodos implícitos para avanzar segundos o minutos sin que la simulación
+  explote.
+enlace: https://en.wikipedia.org/wiki/Thermal_simulations_for_integrated_circuits

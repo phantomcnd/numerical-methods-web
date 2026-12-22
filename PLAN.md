@@ -115,7 +115,9 @@ referencias: ["Burden 2.1 p36", "Chapra 5.2 p124"]
       solar P(t) = sen(πt/12); librería en `matg/integracion.py`
 - [x] **U6 EDO completa (2026-12-21)**: Euler, Taylor de orden 2, Runge-Kutta 2 y 4, sistemas (modelo
       SIR) y segundo orden (suspensión), con un café que se enfría; librería en `matg/edo.py`
-- [ ] Cada lección con su ejemplo probado en CI (hecho para U2 a U6 y U7: ejemplo, traza, salida y pytest)
+- [x] **U7 EDP completa (2026-12-21)**: calor explícito e implícito (Thomas), Laplace por Liebmann y
+      como sistema, y onda (cuerda pulsada); librería en `matg/edp.py`
+- [ ] Cada lección con su ejemplo probado en CI (hecho para U2 a U7: ejemplo, traza, salida y pytest)
 - [ ] Terminar las TAREAS pendientes de la librería (ceros en la diagonal, convergencia...)
 
 **Fase 3 – Valor agregado (2 semanas)**

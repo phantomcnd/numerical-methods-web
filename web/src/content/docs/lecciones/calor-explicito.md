@@ -111,7 +111,7 @@ Ejecuta el código y compara con la tabla de la sección 5. Después cambia los 
 | ¿Es estable? | Solo si $\lambda \le 0.5$ | Siempre |
 | Paso de tiempo | Pequeño | Puede ser grande |
 
-El método explícito es ideal para entender la idea; el implícito se usa cuando hay muchos puntos y se necesita avanzar rápido en el tiempo.
+El método explícito es ideal para entender la idea; el [implícito](../calor-implicito/) se usa cuando hay muchos puntos y se necesita avanzar rápido en el tiempo.
 
 ## 12. Practica y resume
 

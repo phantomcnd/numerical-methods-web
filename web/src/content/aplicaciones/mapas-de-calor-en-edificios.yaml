@@ -1,0 +1,8 @@
+titulo: Mapas de calor en edificios
+area: Ingeniería civil y arquitectura
+descripcion: >-
+  Para estimar cuánto calor se pierde por un muro, una losa o el marco de una
+  ventana, los programas de simulación de edificios dividen la pieza en una
+  malla y resuelven la ecuación de Laplace: cada punto queda al promedio de sus
+  vecinos.
+enlace: https://en.wikipedia.org/wiki/Building_performance_simulation

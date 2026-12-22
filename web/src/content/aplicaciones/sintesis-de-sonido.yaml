@@ -1,0 +1,8 @@
+titulo: Síntesis de sonido por modelado físico
+area: Audio y música
+descripcion: >-
+  Algunos instrumentos virtuales no reproducen grabaciones: simulan una cuerda,
+  una membrana o un tubo con la ecuación de onda y convierten la vibración
+  calculada en sonido. Así el timbre cambia de forma natural según cómo se
+  toque.
+enlace: https://en.wikipedia.org/wiki/Physical_modelling_synthesis

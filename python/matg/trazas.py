@@ -41,7 +41,14 @@ from matg.edo import (
     segundo_orden_a_sistema,
     taylor2,
 )
-from matg.edp import calor_explicito_tabla
+from matg.edp import (
+    calor_explicito_tabla,
+    calor_implicito_tabla,
+    laplace_gauss_seidel,
+    laplace_sistema,
+    onda_explicita,
+    placa_inicial,
+)
 from matg.integracion import (
     GAUSS_LEGENDRE,
     cuadratura_gauss,
@@ -1326,6 +1333,167 @@ def traza_u07_calor_explicito():
     }
 
 
+def traza_u07_calor_implicito():
+    xs = [0, 0.25, 0.5, 0.75, 1]
+    perfiles = calor_implicito_tabla([100, 25, 25, 25, 50], 1, 8)
+    pasos = []
+    for j, u in enumerate(perfiles):
+        interior = ", ".join(f"{t:.4g} °C" for t in u[1:-1])
+        explicacion = (
+            "Paso 0 (inicio): extremos a 100 °C y 50 °C, interior a 25 °C. Usamos λ = 1, "
+            "el doble del límite del método explícito."
+            if j == 0
+            else f"Paso {j}: se resuelve un sistema con las temperaturas NUEVAS de los vecinos. "
+            f"Interior: {interior}. Sin oscilaciones, aunque λ = 1."
+        )
+        marcas = [{"tipo": "curva", "x": xs, "y": [_r(t) for t in u]}]
+        marcas += [_punto(x, t) for x, t in zip(xs, u, strict=True)]
+        pasos.append(
+            {"fila": [j] + [_r(t) for t in u], "explicacion": explicacion, "marcas": marcas}
+        )
+    return {
+        "titulo": "Calor con el método implícito y λ = 1 (el explícito explotaría)",
+        "ejes": {"x": [-0.04, 1.04], "y": [0, 110]},
+        "curvas": [
+            {
+                "etiqueta": "estado final",
+                "x": xs,
+                "y": [100, 87.5, 75, 62.5, 50],
+                "estilo": "referencia",
+            }
+        ],
+        "columnas": ["Paso", "x = 0", "x = 0.25", "x = 0.5", "x = 0.75", "x = 1"],
+        "pasos": pasos,
+    }
+
+
+def _placa_u7():
+    return placa_inicial(3, 100, 0, 75, 50)
+
+
+def traza_u07_laplace_iterativo():
+    final, cambios = laplace_gauss_seidel(_placa_u7(), 1e-4)
+    alturas = [0, 1, 2, 3, 4]  # de abajo (0 °C) hacia arriba (100 °C), por la columna central
+
+    def columna(malla):
+        return [malla[4][2], malla[3][2], malla[2][2], malla[1][2], malla[0][2]]
+
+    pasos = []
+    for barrido in [1, 2, 3, 5, 10, len(cambios)]:
+        malla, _ = _barridos(barrido)
+        c = columna(malla)
+        pasos.append(
+            {
+                "fila": [barrido, _r(c[3]), _r(c[2]), _r(c[1]), _r(cambios[barrido - 1])],
+                "explicacion": (
+                    f"Barrido {barrido}: cada punto interior pasó a ser el promedio de sus 4 "
+                    f"vecinos. En la columna central: {c[3]:.2f}, {c[2]:.2f} y {c[1]:.2f} °C. "
+                    f"Mayor cambio del barrido: {cambios[barrido - 1]:.4g} °C."
+                    + (
+                        " Ya cambia menos que la tolerancia (0.0001)."
+                        if barrido == len(cambios)
+                        else ""
+                    )
+                ),
+                "marcas": [
+                    {"tipo": "curva", "x": alturas, "y": [_r(t) for t in c]},
+                    *[_punto(a, t) for a, t in zip(alturas, c, strict=True)],
+                ],
+            }
+        )
+    return {
+        "titulo": "Liebmann: temperatura en la columna central de la placa, barrido a barrido",
+        "ejes": {"x": [-0.15, 4.15], "y": [-5, 105]},
+        "curvas": [
+            {
+                "etiqueta": "temperatura final",
+                "x": alturas,
+                "y": [_r(t) for t in columna(final)],
+                "estilo": "referencia",
+            }
+        ],
+        "columnas": ["Barrido", "Arriba", "Centro", "Abajo", "Mayor cambio"],
+        "pasos": pasos,
+    }
+
+
+def _barridos(k):
+    """La placa después de exactamente k barridos de Gauss-Seidel."""
+    malla = _placa_u7()
+    cambios = []
+    for _ in range(k):
+        malla, c = laplace_gauss_seidel(malla, tolerancia=math.inf)
+        cambios += c
+    return malla, cambios
+
+
+def traza_u07_laplace_sistema():
+    malla, _, b = laplace_sistema(_placa_u7())
+    xs = [0, 1, 2, 3, 4]
+    nombres = ["de arriba", "del medio", "de abajo"]
+    pasos = []
+    for i in range(1, 4):
+        fila = malla[i]
+        pasos.append(
+            {
+                "fila": [nombres[i - 1], *[_r(t) for t in fila[1:4]]],
+                "explicacion": (
+                    f"Fila {nombres[i - 1]}: {fila[1]:.2f}, {fila[2]:.2f} y {fila[3]:.2f} °C, "
+                    "entre los bordes de 75 °C (izquierda) y 50 °C (derecha). Las 9 "
+                    "temperaturas salieron JUNTAS de un solo sistema de 9 ecuaciones."
+                ),
+                "marcas": [
+                    {"tipo": "curva", "x": xs, "y": [75, *[_r(t) for t in fila[1:4]], 50]},
+                    *[_punto(x, t) for x, t in zip(xs[1:4], fila[1:4], strict=True)],
+                ],
+            }
+        )
+    return {
+        "titulo": "Laplace como sistema: temperatura de cada fila de la placa",
+        "ejes": {"x": [-0.15, 4.15], "y": [25, 90]},
+        "curvas": [],
+        "columnas": ["Fila", "Izquierda", "Centro", "Derecha"],
+        "pasos": pasos,
+    }
+
+
+def traza_u07_onda():
+    u0 = [min(i, 10 - i) / 10 for i in range(11)]
+    formas = onda_explicita(u0, 1, 20)
+    xs = [i / 10 for i in range(11)]
+    pasos = []
+    for k in [0, 1, 2, 3, 5, 7, 10, 15, 20]:
+        u = formas[k]
+        centro = u[5] + 0
+        texto = {
+            0: "La cuerda parte quieta, pulsada en el centro (forma de triángulo).",
+            5: "A la cuarta parte del período, la cuerda pasa por la posición plana.",
+            10: "A medio período, la forma aparece invertida.",
+            7: "La cuerda sigue de largo: se arma la forma invertida.",
+            15: "Tres cuartos del período: otra vez plana, ahora subiendo.",
+            20: "Un período completo: la cuerda vuelve exactamente a la forma inicial.",
+        }.get(k, "El pico se aplana y se reparte en dos ondas que viajan hacia los extremos.")
+        pasos.append(
+            {
+                "fila": [k, _r(k * 0.1), _r(centro)],
+                "explicacion": f"Paso {k} (t = {k * 0.1:g}): {texto}",
+                "marcas": [
+                    {"tipo": "curva", "x": xs, "y": [_r(y) + 0 for y in u]},
+                    *[_punto(x, y + 0) for x, y in zip(xs, u, strict=True)],
+                ],
+            }
+        )
+    return {
+        "titulo": "Cuerda que vibra: método explícito con r = 1 (extremos fijos)",
+        "ejes": {"x": [-0.03, 1.03], "y": [-0.6, 0.6]},
+        "curvas": [
+            {"etiqueta": "forma inicial", "x": xs, "y": [_r(y) for y in u0], "estilo": "referencia"}
+        ],
+        "columnas": ["Paso", "t", "Altura en el centro"],
+        "pasos": pasos,
+    }
+
+
 # Nombre de la traza (igual al archivo de python/examples sin .py) -> función que la genera.
 TRAZAS = {
     "u02_biseccion": traza_u02_biseccion,
@@ -1358,6 +1526,10 @@ TRAZAS = {
     "u06_sistemas": traza_u06_sistemas,
     "u06_segundo_orden": traza_u06_segundo_orden,
     "u07_calor_explicito": traza_u07_calor_explicito,
+    "u07_calor_implicito": traza_u07_calor_implicito,
+    "u07_laplace_iterativo": traza_u07_laplace_iterativo,
+    "u07_laplace_sistema": traza_u07_laplace_sistema,
+    "u07_onda": traza_u07_onda,
 }
 
 
