@@ -1,0 +1,9 @@
+titulo: Simuladores que avanzan en el tiempo
+area: Simulación
+descripcion: >-
+  Los métodos de Adams, que usan SciPy y muchos simuladores para resolver
+  ecuaciones diferenciales (Unidad 6), salen de un polinomio de Newton: se
+  interpola la velocidad en los últimos pasos y se usa ese polinomio para
+  dar el siguiente. Como Newton agrega un término por punto, es fácil cambiar
+  cuántos pasos se recuerdan.
+enlace: https://en.wikipedia.org/wiki/Linear_multistep_method

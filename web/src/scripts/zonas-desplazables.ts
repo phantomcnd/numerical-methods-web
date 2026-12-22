@@ -27,8 +27,9 @@ const observador = new ResizeObserver((entradas) => {
 	for (const entrada of entradas) revisar(entrada.target as HTMLElement);
 });
 
-for (const zona of document.querySelectorAll<HTMLElement>(
-	'.sl-markdown-content :is(.katex-display, table)',
-)) {
-	observador.observe(zona);
-}
+const zonas = document.querySelectorAll<HTMLElement>('.sl-markdown-content :is(.katex-display, table)');
+for (const zona of zonas) observador.observe(zona);
+
+// Las fuentes de KaTeX cargan después y pueden ensanchar el contenido sin cambiar el tamaño
+// de la caja (que es lo único que vigila ResizeObserver): se revisa otra vez al terminar.
+document.fonts?.ready.then(() => zonas.forEach(revisar));

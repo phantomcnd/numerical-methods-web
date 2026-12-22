@@ -1,0 +1,8 @@
+titulo: Movimientos suaves de robots y cámaras
+area: Robótica
+descripcion: >-
+  Un brazo robótico debe pasar por varias posiciones sin tirones: si la
+  velocidad o la aceleración saltan, los motores sufren. Por eso la
+  trayectoria se arma con trazadores cúbicos, que unen los tramos con la misma
+  pendiente y la misma curvatura. SciPy los ofrece con CubicSpline.
+enlace: https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.CubicSpline.html

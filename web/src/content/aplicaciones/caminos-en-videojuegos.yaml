@@ -1,0 +1,8 @@
+titulo: Caminos de cámara en videojuegos y películas
+area: Animación
+descripcion: >-
+  Para que una cámara recorra una escena pasando por puntos elegidos, los
+  motores de juego usan curvas paramétricas como las de Catmull-Rom: x(t),
+  y(t) y z(t) se interpolan por separado, así el camino puede dar vueltas y
+  cruzarse, algo imposible para una función y(x).
+enlace: https://en.wikipedia.org/wiki/Centripetal_Catmull%E2%80%93Rom_spline

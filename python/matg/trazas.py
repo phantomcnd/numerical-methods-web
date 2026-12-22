@@ -32,6 +32,17 @@ import sys
 from pathlib import Path
 
 from matg.edp import calor_explicito_tabla
+from matg.interpolacion import (
+    base_lagrange,
+    coeficientes_newton,
+    curva_parametrica,
+    evaluar_newton,
+    evaluar_polinomio,
+    evaluar_trazador,
+    punto_parametrico,
+    trazador_cubico_natural,
+    vandermonde,
+)
 from matg.raices import (
     biseccion_tabla,
     falsa_posicion_tabla,
@@ -536,6 +547,266 @@ def traza_u03_gauss_seidel():
     )
 
 
+# ---------- Unidad 4: interpolación ----------
+
+DATOS_U4 = ([0, 1, 2, 3], [1, 3, 3, 7])  # p(x) = x³ − 4x² + 5x + 1
+EJES_U4 = {"x": [-0.25, 3.25], "y": [-1.5, 8]}
+
+
+def _puntos_datos(xs, ys, resaltar=()):
+    return [
+        _punto(x, y, f"({x:g}, {y:g})" if i in resaltar else None)
+        for i, (x, y) in enumerate(zip(xs, ys, strict=True))
+    ]
+
+
+def _curva_de(f, desde, hasta, puntos=81):
+    xs, ys = _muestrear(f, desde, hasta, puntos)
+    return {"tipo": "curva", "x": xs, "y": ys}
+
+
+def _polinomio_final():
+    xs, ys = DATOS_U4
+    coef = vandermonde(xs, ys)
+    xm, ym = _muestrear(lambda x: evaluar_polinomio(coef, x), -0.25, 3.25)
+    return {"etiqueta": "polinomio con los 4 puntos", "x": xm, "y": ym, "estilo": "referencia"}
+
+
+def _texto_polinomio(coef):
+    partes = []
+    for j, a in enumerate(coef):
+        if abs(a) < 1e-12:
+            continue
+        potencia = "" if j == 0 else ("x" if j == 1 else f"x{'²³'[j - 2]}")
+        numero = f"{abs(a):g}"
+        if potencia and numero == "1":
+            numero = ""
+        signo = "−" if a < 0 else "+"
+        partes.append((signo, numero + potencia))
+    if not partes:
+        return "0"
+    texto = ("−" if partes[0][0] == "−" else "") + partes[0][1]
+    return texto + "".join(f" {signo} {termino}" for signo, termino in partes[1:])
+
+
+def traza_u04_vandermonde():
+    xs, ys = DATOS_U4
+    pasos = []
+    for k in range(1, len(xs) + 1):
+        coef = vandermonde(xs[:k], ys[:k])
+        completo = coef + [0] * (len(xs) - k)
+        grado = ["una constante", "una recta", "una parábola", "una cúbica"][k - 1]
+        pasos.append(
+            {
+                "fila": [k] + [_r(a) for a in completo],
+                "explicacion": (
+                    f"Con {k} punto{'s' if k > 1 else ''} el polinomio es {grado}: "
+                    f"p(x) = {_texto_polinomio(coef)}. "
+                    + (
+                        "Fíjate en la tabla: al agregar un punto cambian TODOS los coeficientes."
+                        if k > 1
+                        else "Con un solo punto basta una constante: una recta horizontal."
+                    )
+                ),
+                "marcas": [
+                    _curva_de(lambda x, c=coef: evaluar_polinomio(c, x), -0.25, 3.25),
+                    *_puntos_datos(xs[:k], ys[:k], resaltar=(k - 1,)),
+                ],
+            }
+        )
+    return {
+        "titulo": "Vandermonde: un punto más, un grado más (datos (0, 1), (1, 3), (2, 3), (3, 7))",
+        "ejes": EJES_U4,
+        "curvas": [_polinomio_final()],
+        "columnas": ["Puntos", "a₀", "a₁", "a₂", "a₃"],
+        "pasos": pasos,
+    }
+
+
+def traza_u04_diferencias_divididas():
+    xs, ys = DATOS_U4
+    coef = coeficientes_newton(xs, ys)
+    terminos = ["1", "2x", "−x(x − 1)", "+x(x − 1)(x − 2)"]
+    pasos = []
+    for k in range(1, len(xs) + 1):
+        parcial = coef[:k]
+        numero = f"{coef[k - 1]:g}".replace("-", "−")
+        pasos.append(
+            {
+                "fila": [k, terminos[k - 1], _r(coef[k - 1])],
+                "explicacion": (
+                    f"Con {k} punto{'s' if k > 1 else ''}: "
+                    + (
+                        "p₀(x) = 1, la altura del primer punto."
+                        if k == 1
+                        else f"se SUMA un término nuevo, c{_x(k - 1)[1:]} = {numero}, "
+                        "que vale 0 en los puntos anteriores. Lo ya calculado no cambia."
+                    )
+                ),
+                "marcas": [
+                    _curva_de(lambda x, c=parcial: evaluar_newton(xs, c, x), -0.25, 3.25),
+                    *_puntos_datos(xs[:k], ys[:k], resaltar=(k - 1,)),
+                ],
+            }
+        )
+    return {
+        "titulo": "Newton: cada punto nuevo agrega un término, sin rehacer los anteriores",
+        "ejes": EJES_U4,
+        "curvas": [_polinomio_final()],
+        "columnas": ["Puntos", "Término nuevo", "Coeficiente"],
+        "pasos": pasos,
+    }
+
+
+def traza_u04_lagrange():
+    xs, ys = DATOS_U4
+    pasos = []
+    for i in range(len(xs)):
+        valor = ys[i] * base_lagrange(xs, i, 1.5)
+        pasos.append(
+            {
+                "fila": [f"y{_x(i)[1:]}·L{_x(i)[1:]}(x)", _r(valor)],
+                "explicacion": (
+                    f"Término {i + 1}: {ys[i]}·L{_x(i)[1:]}(x). Pasa por ({xs[i]}, {ys[i]}) "
+                    "y vale 0 en las demás x: es un interruptor encendido solo en su punto."
+                ),
+                "marcas": [
+                    _curva_de(lambda x, i=i: ys[i] * base_lagrange(xs, i, x), -0.25, 3.25),
+                    *[_punto(xj, 0) for j, xj in enumerate(xs) if j != i],
+                    _punto(xs[i], ys[i], f"({xs[i]}, {ys[i]})"),
+                ],
+            }
+        )
+    total = sum(ys[i] * base_lagrange(xs, i, 1.5) for i in range(len(xs)))
+    pasos.append(
+        {
+            "fila": ["suma", _r(total)],
+            "explicacion": (
+                "Suma de los 4 términos: en cada punto, solo su término vale algo, así que la "
+                f"suma pasa por los 4. En x = 1.5 da {total:g}, igual que Newton y Vandermonde."
+            ),
+            "marcas": [
+                _curva_de(
+                    lambda x: sum(ys[i] * base_lagrange(xs, i, x) for i in range(len(xs))),
+                    -0.25,
+                    3.25,
+                ),
+                *_puntos_datos(xs, ys),
+                _punto(1.5, total, f"p(1.5) = {total:g}"),
+            ],
+        }
+    )
+    return {
+        "titulo": "Lagrange: un término por punto, y la suma pasa por todos",
+        "ejes": EJES_U4,
+        "curvas": [_polinomio_final()],
+        "columnas": ["Término", "valor en x = 1.5"],
+        "pasos": pasos,
+    }
+
+
+def traza_u04_trazador_lineal():
+    xs, ys = DATOS_U4
+    pasos = []
+    for i in range(len(xs) - 1):
+        pendiente = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i])
+        pasos.append(
+            {
+                "fila": [i + 1, f"[{xs[i]}, {xs[i + 1]}]", _r(pendiente)],
+                "explicacion": (
+                    f"Tramo {i + 1}: la recta de ({xs[i]}, {ys[i]}) a ({xs[i + 1]}, {ys[i + 1]}), "
+                    f"con pendiente ({ys[i + 1]} − {ys[i]}) / ({xs[i + 1]} − {xs[i]}) = "
+                    f"{pendiente:g}."
+                ),
+                "marcas": [
+                    {"tipo": "curva", "x": xs[: i + 2], "y": ys[: i + 2]},
+                    *_puntos_datos(xs, ys),
+                    _punto(1.5, 3, "S(1.5) = 3") if i == 1 else _punto(xs[i + 1], ys[i + 1]),
+                ],
+            }
+        )
+    return {
+        "titulo": "Trazador lineal: una recta por tramo (comparado con el polinomio)",
+        "ejes": EJES_U4,
+        "curvas": [_polinomio_final()],
+        "columnas": ["Tramo", "Intervalo", "Pendiente"],
+        "pasos": pasos,
+    }
+
+
+def traza_u04_trazador_cubico():
+    xs, ys = DATOS_U4
+    tramos = trazador_cubico_natural(xs, ys)
+    pasos = []
+    for i, (a, b, c, d) in enumerate(tramos):
+        pasos.append(
+            {
+                "fila": [i + 1, _r(a), _r(b), _r(c), _r(d)],
+                "explicacion": (
+                    f"Tramo {i + 1}, de x = {xs[i]} a x = {xs[i + 1]}: una cúbica propia. "
+                    + (
+                        "Empieza sin curvatura (c = 0): eso significa «natural»."
+                        if i == 0
+                        else f"Empalma con el tramo anterior en x = {xs[i]} con la misma "
+                        "pendiente y la misma curvatura: no se nota la unión."
+                    )
+                ),
+                "marcas": [
+                    _curva_de(lambda x: evaluar_trazador(xs, tramos, x), 0, xs[i + 1], 30 * i + 31),
+                    *_puntos_datos(xs, ys, resaltar=(i + 1,)),
+                ],
+            }
+        )
+    return {
+        "titulo": "Trazador cúbico natural: una cúbica por tramo, unidas sin quiebres",
+        "ejes": EJES_U4,
+        "curvas": [_polinomio_final()],
+        "columnas": ["Tramo", "a", "b", "c", "d"],
+        "pasos": pasos,
+    }
+
+
+def traza_u04_parametrica():
+    puntos = [(0, 0), (2, 2), (0, 2), (2, 0)]
+    xs, ys = curva_parametrica(puntos, 20)
+    pasos = []
+    for k in range(1, len(puntos)):
+        x, y = punto_parametrico(puntos, k)
+        pasos.append(
+            {
+                "fila": [f"0 a {k}", _r(x), _r(y)],
+                "explicacion": (
+                    f"t de 0 a {k}: el lápiz avanza del punto 0 al punto {k}, ({x:g}, {y:g}). "
+                    + (
+                        "La curva vuelve hacia la izquierda: ninguna función y(x) puede hacer eso."
+                        if k == 2
+                        else "Se cruza a sí misma: tampoco es una función."
+                        if k == 3
+                        else "x(t) e y(t) se calculan por separado, cada una con Lagrange."
+                    )
+                ),
+                "marcas": [
+                    {
+                        "tipo": "curva",
+                        "x": [_r(v) for v in xs[: 20 * k + 1]],
+                        "y": [_r(v) for v in ys[: 20 * k + 1]],
+                    },
+                    *[
+                        _punto(px, py, f"t = {j}" if j == k else None)
+                        for j, (px, py) in enumerate(puntos)
+                    ],
+                ],
+            }
+        )
+    return {
+        "titulo": "Curva paramétrica por (0, 0) → (2, 2) → (0, 2) → (2, 0)",
+        "ejes": {"x": [-0.5, 2.6], "y": [-0.3, 2.6]},
+        "curvas": [],
+        "columnas": ["t", "x(t)", "y(t)"],
+        "pasos": pasos,
+    }
+
+
 def traza_u07_calor_explicito():
     u0, lam, pasos = [100, 25, 25, 25, 50], 0.25, 20
     xs = [0, 0.25, 0.5, 0.75, 1]
@@ -581,6 +852,12 @@ TRAZAS = {
     "u03_condicion": traza_u03_condicion,
     "u03_jacobi": traza_u03_jacobi,
     "u03_gauss_seidel": traza_u03_gauss_seidel,
+    "u04_vandermonde": traza_u04_vandermonde,
+    "u04_diferencias_divididas": traza_u04_diferencias_divididas,
+    "u04_lagrange": traza_u04_lagrange,
+    "u04_trazador_lineal": traza_u04_trazador_lineal,
+    "u04_trazador_cubico": traza_u04_trazador_cubico,
+    "u04_parametrica": traza_u04_parametrica,
     "u07_calor_explicito": traza_u07_calor_explicito,
 }
 

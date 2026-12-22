@@ -1,0 +1,8 @@
+titulo: Degradados de color y animaciones
+area: Diseño web
+descripcion: >-
+  Un degradado de CSS entre varios colores es un trazador lineal: entre cada
+  par de colores vecinos, el navegador mezcla en línea recta. Las animaciones
+  por fotogramas clave hacen lo mismo con posiciones y tamaños. Para datos,
+  numpy.interp hace exactamente esto.
+enlace: https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient

@@ -1,0 +1,9 @@
+titulo: Códigos QR que se leen aunque estén rayados
+area: Comunicaciones
+descripcion: >-
+  Los códigos QR, los CD y las transmisiones de sondas espaciales usan los
+  códigos Reed-Solomon: el mensaje se trata como los valores de un polinomio
+  y se envían puntos de más. Si algunos se pierden, el polinomio se
+  reconstruye con los que quedan resolviendo un sistema de Vandermonde
+  (en aritmética de enteros, no de decimales).
+enlace: https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction
