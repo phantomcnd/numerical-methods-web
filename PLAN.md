@@ -119,7 +119,10 @@ referencias: ["Burden 2.1 p36", "Chapra 5.2 p124"]
       como sistema, y onda (cuerda pulsada); librería en `matg/edp.py`
 - [x] **U8 Regresión completa (2026-12-21)**: mínimos cuadrados con r², linealización (exponencial y
       potencia), regresión polinomial y regresión múltiple; librería en `matg/regresion.py`
-- [ ] Cada lección con su ejemplo probado en CI (hecho para U2 a U8: ejemplo, traza, salida y pytest)
+- [x] **U1 Error y Taylor completa (2026-12-21)**: error absoluto, relativo y aproximado (criterio de
+      parada), punto flotante, redondeo contra truncamiento y polinomio de Taylor; librería en
+      `matg/errores.py`
+- [ ] Cada lección con su ejemplo probado en CI (hecho para U1 a U8: ejemplo, traza, salida y pytest)
 - [ ] Terminar las TAREAS pendientes de la librería (ceros en la diagonal, convergencia...)
 
 **Fase 3 – Valor agregado (2 semanas)**

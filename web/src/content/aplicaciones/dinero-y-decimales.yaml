@@ -1,0 +1,8 @@
+titulo: Dinero sin errores de redondeo
+area: Finanzas y comercio electrónico
+descripcion: >-
+  Bancos, cajas registradoras y tiendas en línea no guardan los precios como
+  números de punto flotante, porque 0.1 no es exacto en binario. Usan enteros
+  (centavos) o tipos decimales exactos, como decimal.Decimal de Python o
+  NUMERIC en las bases de datos.
+enlace: https://docs.python.org/3/library/decimal.html

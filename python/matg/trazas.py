@@ -49,6 +49,12 @@ from matg.edp import (
     onda_explicita,
     placa_inicial,
 )
+from matg.errores import (
+    errores_derivada,
+    serie_exponencial,
+    taylor_cos,
+    valor_binario,
+)
 from matg.integracion import (
     GAUSS_LEGENDRE,
     cuadratura_gauss,
@@ -106,6 +112,173 @@ def _muestrear(f, desde, hasta, puntos=121):
 def _ejes(xs, ys, margen=0.08):
     alto = max(ys) - min(ys)
     return {"x": [xs[0], xs[-1]], "y": [_r(min(ys) - margen * alto), _r(max(ys) + margen * alto)]}
+
+
+# --- Unidad 1: error, punto flotante y Taylor ------------------------------------------
+
+
+def traza_u01_error():
+    filas = serie_exponencial(0.5, 3)
+    exacto = math.exp(0.5)
+    pasos = []
+    for n, suma, verdadero, aproximado in filas:
+        if aproximado is None:
+            texto = "Primer término: 1. Todavía no hay valor anterior para estimar el error."
+        else:
+            texto = (
+                f"Con {n} términos: {suma:.6f}. Error aproximado {aproximado:.4f} %, "
+                "calculado solo con la suma anterior."
+            )
+            if aproximado < 0.05:
+                texto += " Ya es menor que 0.05 %: tenemos 3 cifras significativas y paramos."
+        pasos.append(
+            {
+                "fila": [n, _r(suma), _r(verdadero), "—" if aproximado is None else _r(aproximado)],
+                "explicacion": texto,
+                "marcas": [
+                    {
+                        "tipo": "curva",
+                        "x": [f[0] for f in filas[:n]],
+                        "y": [_r(f[1]) for f in filas[:n]],
+                    },
+                    *[_punto(f[0], f[1]) for f in filas[: n - 1]],
+                    _punto(n, suma, f"{suma:.4f}"),
+                ],
+            }
+        )
+    return {
+        "titulo": "e^0.5 sumando términos de la serie: cada término acerca más la suma",
+        "ejes": {"x": [0.5, 6.5], "y": [0.92, 1.75]},
+        "curvas": [
+            {
+                "etiqueta": f"valor real {exacto:.6f}",
+                "x": [0.5, 6.5],
+                "y": [_r(exacto)] * 2,
+                "estilo": "referencia",
+            }
+        ],
+        "columnas": ["Términos", "Suma", "Error verdadero %", "Error aproximado %"],
+        "pasos": pasos,
+    }
+
+
+def traza_u01_punto_flotante():
+    x, bits, pasos = 0.1, "", []
+    puntos = []
+    for paso in range(1, 13):
+        doble = x * 2
+        bit = int(doble)
+        bits += str(bit)
+        x = doble - bit
+        acumulado = valor_binario("0." + bits)
+        puntos.append((paso, acumulado))
+        aporte = f"aporta 1/{2**paso}" if bit else "no aporta nada"
+        texto = f"Paso {paso}: ×2 da {doble:.1f}, el bit es {bit} ({aporte}). "
+        texto += f"Llevamos 0.{bits} = {acumulado:.6f}."
+        if paso == 5:
+            texto += " ¡Volvió a aparecer 0.2! El patrón 0011 se repetirá para siempre."
+        pasos.append(
+            {
+                "fila": [paso, f"{doble:.1f}", bit, f"0.{bits}", _r(acumulado)],
+                "explicacion": texto,
+                "marcas": [
+                    {"tipo": "curva", "x": [p for p, _ in puntos], "y": [_r(v) for _, v in puntos]},
+                    *[_punto(p, v) for p, v in puntos],
+                ],
+            }
+        )
+    return {
+        "titulo": "0.1 en binario: los bits se acercan a 0.1 pero nunca llegan",
+        "ejes": {"x": [0.5, 12.5], "y": [-0.006, 0.112]},
+        "curvas": [{"etiqueta": "0.1", "x": [0.5, 12.5], "y": [0.1, 0.1], "estilo": "referencia"}],
+        "columnas": ["Paso", "×2", "Bit", "Binario", "Valor"],
+        "pasos": pasos,
+    }
+
+
+def traza_u01_tipos_de_error():
+    filas = errores_derivada(lambda x: x * x * x, 3, 1, range(1, 17))
+    ks = list(range(1, 17))
+    logs = [math.log10(e) for _, e in filas]
+    pasos = []
+    for i, (k, (_, error)) in enumerate(zip(ks, filas, strict=True)):
+        if k <= 7:
+            texto = "Domina el truncamiento: si h se divide entre 10, el error también."
+        elif k == 8:
+            texto = (
+                "Cerca del mejor h: el truncamiento ya es pequeño y el redondeo todavía no pesa."
+            )
+        elif k < 16:
+            texto = "Domina el redondeo: f(1 + h) − f(1) resta números casi iguales."
+        else:
+            texto = "1 + 10⁻¹⁶ es 1 para la computadora: f(1 + h) − f(1) = 0 y la derivada sale 0."
+        pasos.append(
+            {
+                "fila": [f"1e-{k}", f"{error:.1e}", _r(logs[i])],
+                "explicacion": f"h = 10^-{k}: error {error:.1e}. {texto}",
+                "marcas": [
+                    {"tipo": "curva", "x": ks[: i + 1], "y": [_r(v) for v in logs[: i + 1]]},
+                    *[_punto(kk, v) for kk, v in zip(ks[:i], logs[:i], strict=True)],
+                    _punto(k, logs[i], f"{error:.0e}"),
+                ],
+            }
+        )
+    return {
+        "titulo": "Derivar con h cada vez más pequeño: el error baja… y luego sube",
+        "ejes": {"x": [0.5, 16.5], "y": [-16.2, 1]},
+        "curvas": [
+            {
+                "etiqueta": "solo truncamiento (3h)",
+                "x": [1, 16],
+                "y": [_r(math.log10(3) - 1), _r(math.log10(3) - 16)],
+                "estilo": "referencia",
+            }
+        ],
+        "columnas": ["h", "Error", "Ceros del error (log₁₀)"],
+        "pasos": pasos,
+    }
+
+
+def _tramo_visible(f, limite, alto=2.3, puntos=161):
+    """Muestras de f en [−L, L], con L el mayor tramo simétrico donde |f| ≤ alto."""
+    xs, ys = _muestrear(f, -limite, limite, puntos)
+    centro = puntos // 2
+    ancho = 0
+    while ancho < centro and max(abs(ys[centro - ancho - 1]), abs(ys[centro + ancho + 1])) <= alto:
+        ancho += 1
+    tramo = slice(centro - ancho, centro + ancho + 1)
+    return {"tipo": "curva", "x": xs[tramo], "y": ys[tramo]}
+
+
+def traza_u01_taylor():
+    limite = 2 * math.pi
+    x = math.pi / 3
+    pasos = []
+    for terminos in range(1, 7):
+        grado = 2 * (terminos - 1)
+        valor = taylor_cos(x, terminos)
+        pasos.append(
+            {
+                "fila": [grado, _r(valor), f"{abs(valor - 0.5):.1e}"],
+                "explicacion": (
+                    f"Grado {grado}: en x = π/3 vale {valor:.6f} (error {abs(valor - 0.5):.1e}). "
+                    "Cerca de 0 el polinomio copia a cos(x); cada término nuevo lo estira un "
+                    "poco más lejos."
+                ),
+                "marcas": [
+                    _tramo_visible(lambda t, n=terminos: taylor_cos(t, n), limite),
+                    _punto(x, valor, f"{valor:.4f}"),
+                ],
+            }
+        )
+    xs, ys = _muestrear(math.cos, -limite, limite, 161)
+    return {
+        "titulo": "Polinomios de Taylor de cos(x) alrededor de 0",
+        "ejes": {"x": [_r(-limite), _r(limite)], "y": [-2.4, 2.4]},
+        "curvas": [{"etiqueta": "cos(x)", "x": xs, "y": ys, "estilo": "referencia"}],
+        "columnas": ["Grado", "Valor en π/3", "Error"],
+        "pasos": pasos,
+    }
 
 
 def traza_u02_biseccion():
@@ -1722,6 +1895,10 @@ def traza_u08_regresion_multiple():
 
 # Nombre de la traza (igual al archivo de python/examples sin .py) -> función que la genera.
 TRAZAS = {
+    "u01_error": traza_u01_error,
+    "u01_punto_flotante": traza_u01_punto_flotante,
+    "u01_tipos_de_error": traza_u01_tipos_de_error,
+    "u01_taylor": traza_u01_taylor,
     "u02_biseccion": traza_u02_biseccion,
     "u02_falsa_posicion": traza_u02_falsa_posicion,
     "u02_punto_fijo": traza_u02_punto_fijo,

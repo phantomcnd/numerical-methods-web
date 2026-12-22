@@ -1,0 +1,8 @@
+puente: (1, 0.0001) remache: (1, 0.1)
+1 términos: 1.000000   error aproximado 100.0000 %
+2 términos: 1.500000   error aproximado 33.3333 %
+3 términos: 1.625000   error aproximado 7.6923 %
+4 términos: 1.645833   error aproximado 1.2658 %
+5 términos: 1.648438   error aproximado 0.1580 %
+6 términos: 1.648698   error aproximado 0.0158 %
+error verdadero: 0.0014 %

@@ -1,0 +1,5 @@
+grado 0: 1.000000   error 5.0e-01
+grado 2: 0.451689   error 4.8e-02
+grado 4: 0.501796   error 1.8e-03
+grado 6: 0.499965   error 3.5e-05
+grado 8: 0.500000   error 4.3e-07

@@ -1,0 +1,8 @@
+titulo: El reloj del misil Patriot (1991)
+area: Historia de los errores de software
+descripcion: >-
+  El sistema antimisiles contaba el tiempo en décimas de segundo y guardaba 0.1
+  en binario con 24 bits. El recorte era de unas 0,000000095 por décima, pero
+  tras 100 horas encendido sumaba 0,34 segundos: suficiente para calcular mal la
+  posición de un misil y no interceptarlo.
+enlace: https://en.wikipedia.org/wiki/MIM-104_Patriot#Failure_at_Dhahran

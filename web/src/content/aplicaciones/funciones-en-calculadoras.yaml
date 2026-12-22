@@ -1,0 +1,8 @@
+titulo: Cómo calcula cos y exp una computadora
+area: Librerías matemáticas
+descripcion: >-
+  Las funciones matemáticas de las calculadoras y de librerías como la de C o
+  la de Python primero llevan el número a un intervalo pequeño (por ejemplo,
+  usando que el coseno se repite cada 2π) y después evalúan un polinomio de
+  pocos términos, de la familia de Taylor.
+enlace: https://en.wikipedia.org/wiki/Taylor_series#Approximation_error_and_convergence
