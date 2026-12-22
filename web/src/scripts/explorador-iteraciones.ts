@@ -204,8 +204,8 @@ class ExploradorIteraciones extends HTMLElement {
 		this.#filas.forEach((fila, i) => (i === this.#paso ? fila.setAttribute('aria-current', 'step') : fila.removeAttribute('aria-current')));
 
 		const esFondo = (m: Marca) => m.tipo === 'intervalo';
-		this.#capaFondo.replaceChildren(...paso.marcas.filter(esFondo).flatMap((m) => this.#dibujar(m)));
-		this.#capaMarcas.replaceChildren(...paso.marcas.filter((m) => !esFondo(m)).flatMap((m) => this.#dibujar(m)));
+		transformar(this.#capaFondo, paso.marcas.filter(esFondo).flatMap((m) => this.#dibujar(m)));
+		transformar(this.#capaMarcas, paso.marcas.filter((m) => !esFondo(m)).flatMap((m) => this.#dibujar(m)));
 	}
 
 	#dibujar(m: Marca): SVGElement[] {
@@ -214,7 +214,8 @@ class ExploradorIteraciones extends HTMLElement {
 			case 'intervalo':
 				return [crear('rect', { x: this.#x(m.desde), y: arr, width: this.#x(m.hasta) - this.#x(m.desde), height: ALTO - arr - aba, class: 'intervalo' })];
 			case 'linea_v': {
-				const linea = crear('line', { x1: this.#x(m.x), x2: this.#x(m.x), y1: arr, y2: ALTO - aba, class: 'linea-v' });
+				// La posición va en transform (no en x1/x2) para que el cambio de paso se pueda animar con CSS.
+				const linea = crear('line', { x1: 0, x2: 0, y1: arr, y2: ALTO - aba, class: 'linea-v', style: `transform: translate(${this.#x(m.x).toFixed(1)}px, 0)` });
 				return m.etiqueta ? [linea, this.#etiqueta(m.etiqueta, this.#x(m.x), arr + 14)] : [linea];
 			}
 			case 'punto': {
@@ -227,10 +228,32 @@ class ExploradorIteraciones extends HTMLElement {
 	}
 
 	#etiqueta(texto: string, x: number, y: number) {
-		const t = crear('text', { x, y, class: 'etiqueta', 'text-anchor': 'middle' });
+		const t = crear('text', { x: 0, y: 0, class: 'etiqueta', 'text-anchor': 'middle', style: `transform: translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` });
 		t.textContent = texto;
 		return t;
 	}
+}
+
+/**
+ * Pone en `capa` los elementos `nuevos`. Si el paso anterior tenía las mismas piezas (mismo tipo y clase,
+ * en el mismo orden), las reutiliza cambiando solo sus atributos: así CSS puede animar el paso de una
+ * posición a otra. Si cambió la forma del dibujo, lo reemplaza entero.
+ */
+function transformar(capa: SVGGElement, nuevos: SVGElement[]) {
+	const viejos = [...capa.children] as SVGElement[];
+	const iguales =
+		viejos.length === nuevos.length &&
+		viejos.every((v, i) => v.tagName === nuevos[i].tagName && v.getAttribute('class') === nuevos[i].getAttribute('class'));
+	if (!iguales) {
+		capa.replaceChildren(...nuevos);
+		return;
+	}
+	viejos.forEach((v, i) => {
+		const n = nuevos[i];
+		for (const { name } of [...v.attributes]) if (!n.hasAttribute(name)) v.removeAttribute(name);
+		for (const { name, value } of [...n.attributes]) if (v.getAttribute(name) !== value) v.setAttribute(name, value);
+		if (v.textContent !== n.textContent) v.textContent = n.textContent;
+	});
 }
 
 customElements.define('explorador-iteraciones', ExploradorIteraciones);

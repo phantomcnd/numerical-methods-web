@@ -48,7 +48,8 @@ export function construirSidebar() {
 			collapsed: true,
 			items: lecciones
 				.filter((l) => l.unidad === unidad.id)
-				.map((l) => ({ slug: `lecciones/${l.id}` })),
+				// data-tono: el menú pinta cada unidad con su color (tema.css y componentes.css)
+				.map((l) => ({ slug: `lecciones/${l.id}`, attrs: { 'data-tono': unidad.tono ?? 'azul' } })),
 		}))
 		.filter((grupo) => grupo.items.length > 0);
 

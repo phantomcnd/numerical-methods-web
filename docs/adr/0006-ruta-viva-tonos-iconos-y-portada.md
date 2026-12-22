@@ -44,6 +44,31 @@ y un video. El usuario lo aprobó.
   - Sin animación, todo se ve en su estado final.
 - **Fondo claro más luminoso** (`#fbfcfe`) y sombras con más profundidad en las tarjetas.
 
+## Ampliación (mismo día)
+- **Columnas bien repartidas en pantallas anchas.** Starlight centra el contenido respecto de toda la
+  pantalla y lo dejaba pegado al índice de la derecha. Ahora el índice tiene ancho fijo y el contenido
+  se centra entre el menú y el índice. El ancho del contenido pasa a 48rem: 4rem son del riel, así el
+  texto sigue en unos 68 caracteres por línea.
+- **Ícono de fondo** de la cabecera: entero y dentro del ancho del contenido. Se oculta por debajo de
+  50rem, porque ahí taparía el texto (el chip ya muestra el ícono).
+- **Progreso local** (`src/scripts/progreso.ts`): cada lección abierta queda marcada como vista en el
+  navegador (localStorage, sin cuentas ni servidor). Se ve una marca ✓ en el menú y en las miniaturas,
+  con el texto «vista» para lectores de pantalla, y «Viste N de M» con un anillo en cada unidad de la
+  portada.
+- **«Siguiente lección»** al final de cada lección: una tarjeta grande con la miniatura y el color de
+  la unidad siguiente, y un enlace a la anterior. Reemplaza la paginación de Starlight
+  (`pagination: false`).
+- **Cabecera de la lección:** qué incluye (gráfico, código, videos) y el tiempo de lectura estimado.
+- **Menú lateral** con el color de cada unidad (`attrs: { 'data-tono' }` en sus enlaces).
+- **Portada:** la animación rota entre bisección, Newton-Raphson y trapecios. Las tres escenas se
+  calculan con la misma función de la lección (u³ + 4u² − 10). Con «menos movimiento» se ve solo
+  la bisección.
+- **Gráfico paso a paso:** reutiliza las figuras entre pasos, así el intervalo, los puntos y las
+  etiquetas se deslizan con CSS.
+- **Transición suave entre páginas** (`@view-transition`), solo si no se pidió menos movimiento.
+- **Pendiente:** respuestas desplegables para la autoevaluación. Hay que escribir unas 150 respuestas
+  y revisarlas antes de publicarlas.
+
 ## Verificación
 - `npm run check`: 0 errores y 24/24 pruebas. `npm run build`: 51 páginas. pytest: 387 pruebas.
 - axe-core (WCAG 2.2 AA) en 11 páginas que cubren los 9 tonos, en claro y oscuro, a 1440 px y 390 px:

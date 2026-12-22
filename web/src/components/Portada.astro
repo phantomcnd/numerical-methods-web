@@ -2,27 +2,49 @@
 // Cabecera de la portada: qué es el sitio, por dónde entrar y cuánto contenido hay.
 // Las cifras se calculan desde el contenido, así nunca quedan desactualizadas.
 // La animación muestra la bisección (el método de ejemplo): el intervalo se parte a la mitad hasta atrapar la raíz.
-import { getCollection } from 'astro:content';
 import { icono } from '../lib/iconos.mjs';
+import { enlace, recorrido, tieneGrafico } from '../lib/datos-lecciones';
 
 interface Props {
 	titulo: string;
 }
 const { titulo } = Astro.props;
 
-const unidades = (await getCollection('unidades')).sort((a, b) => a.data.orden - b.data.orden);
-const lecciones = await getCollection('docs', (e) => Boolean(e.data.unidad) && !e.data.borrador);
-const trazas = Object.keys(import.meta.glob('../data/trazas/*.json')).map((r) => r.replace(/^.*\/(.+)\.json$/, '$1'));
-const graficos = lecciones.filter((l) => l.data.codigo && trazas.includes(l.data.codigo.replace(/\.py$/, ''))).length;
+const { unidades, lecciones } = await recorrido();
+const graficos = lecciones.filter((l) => tieneGrafico(l.data.codigo)).length;
 const videos = lecciones.reduce((total, l) => total + l.data.videos.length, 0);
-
-// "Empezar desde cero" lleva a la primera lección de la primera unidad.
-const ordenUnidad = new Map(unidades.map((u) => [u.id, u.data.orden]));
-const primera = [...lecciones].sort(
-	(a, b) => (ordenUnidad.get(a.data.unidad!.id) ?? 0) - (ordenUnidad.get(b.data.unidad!.id) ?? 0) || a.data.orden - b.data.orden,
-)[0];
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// "Empezar desde cero" lleva a la primera lección del recorrido.
+const primera = lecciones[0];
 const ejemplo = lecciones.find((l) => l.id === 'lecciones/biseccion');
+
+// ---------- Animación: tres métodos sobre la misma función f(u) = u³ + 4u² − 10 ----------
+// (la de la lección de bisección; su raíz está cerca de 1.365). Todo se calcula aquí, nada a ojo.
+const f = (u: number) => u ** 3 + 4 * u ** 2 - 10;
+const df = (u: number) => 3 * u ** 2 + 8 * u;
+const sx = (u: number) => 30 + ((u - 0.6) / 1.6) * 380; // u ∈ [0.6, 2.2] → x ∈ [30, 410]
+const sy = (v: number) => 275 - ((v + 9) / 30) * 250; // v ∈ [−9, 21] → y ∈ [275, 25]
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const ejeY = r1(sy(0));
+const curva = Array.from({ length: 81 }, (_, i) => 0.6 + (1.6 * i) / 80)
+	.map((u, i) => `${i ? 'L' : 'M'}${r1(sx(u))} ${r1(sy(f(u)))}`)
+	.join(' ');
+let raiz = 1.3;
+for (let i = 0; i < 20; i++) raiz -= f(raiz) / df(raiz);
+const raizX = r1(sx(raiz));
+// Bisección: intervalo inicial [0.8, 2.0]
+const caja = { x: r1(sx(0.8)), ancho: r1(sx(2.0) - sx(0.8)) };
+// Newton: desde u = 2.0, dos tangentes
+const newton: { x0: number; y0: number; x1: number }[] = [];
+for (let u = 2.0, i = 0; i < 2; i++) {
+	const sig = u - f(u) / df(u);
+	newton.push({ x0: r1(sx(u)), y0: r1(sy(f(u))), x1: r1(sx(sig)) });
+	u = sig;
+}
+// Trapecios: 4 franjas entre u = 1.4 y u = 2.2
+const trapecios = Array.from({ length: 4 }, (_, i) => {
+	const [a, b] = [1.4 + 0.2 * i, 1.6 + 0.2 * i];
+	return `${r1(sx(a))},${ejeY} ${r1(sx(a))},${r1(sy(f(a)))} ${r1(sx(b))},${r1(sy(f(b)))} ${r1(sx(b))},${ejeY}`;
+});
 
 const cifras = [
 	{ n: unidades.length, texto: 'unidades', icono: 'stack', tono: 'azul' },
@@ -44,7 +66,7 @@ const cifras = [
 		<div class="portada__acciones">
 			{
 				primera && (
-					<a class="boton boton--primario" href={`${base}/${primera.id}/`}>
+					<a class="boton boton--primario" href={enlace(primera.id)}>
 						Empezar desde cero
 						<Fragment set:html={icono('arrow-right')} />
 					</a>
@@ -52,7 +74,7 @@ const cifras = [
 			}
 			{
 				ejemplo && (
-					<a class="boton boton--secundario" href={`${base}/${ejemplo.id}/`}>
+					<a class="boton boton--secundario" href={enlace(ejemplo.id)}>
 						<Fragment set:html={icono('eye')} />
 						Ver una lección de ejemplo
 					</a>
@@ -73,27 +95,58 @@ const cifras = [
 		</ul>
 	</div>
 
-	<figure class="portada__figura" data-tono="naranja">
-		<svg class="anim-biseccion" viewBox="0 0 440 300" role="img" aria-labelledby="anim-biseccion-desc">
-			<title id="anim-biseccion-desc">
-				Bisección: el intervalo se parte a la mitad una y otra vez hasta encerrar el punto donde la curva cruza el cero.
+	<figure class="portada__figura">
+		<svg class="anim-metodos" viewBox="0 0 440 300" role="img" aria-labelledby="anim-metodos-desc">
+			<title id="anim-metodos-desc">
+				Tres métodos sobre la misma curva: la bisección parte el intervalo a la mitad hasta encerrar la raíz; Newton-Raphson
+				sigue tangentes hasta el cruce con el cero; los trapecios suman franjas para aproximar el área.
 			</title>
-			<g class="anim-biseccion__rejilla">
+			<g class="anim-metodos__rejilla">
 				{[60, 110, 160, 210, 260].map((y) => <line x1="20" x2="420" y1={y} y2={y} />)}
 				{[80, 150, 220, 290, 360].map((x) => <line y1="20" y2="280" x1={x} x2={x} />)}
 			</g>
-			<g class="anim-biseccion__caja">
-				<rect x="60" y="24" width="320" height="252" rx="8"></rect>
-				<line class="anim-biseccion__borde" x1="60" x2="60" y1="24" y2="276"></line>
-				<line class="anim-biseccion__borde" x1="380" x2="380" y1="24" y2="276"></line>
+
+			<g class="escena escena--biseccion" data-tono="naranja">
+				<g class="escena__caja" style={`transform-origin: ${raizX}px 150px`}>
+					<rect x={caja.x} y="24" width={caja.ancho} height="252" rx="8"></rect>
+					<line class="escena__borde" x1={caja.x} x2={caja.x} y1="24" y2="276"></line>
+					<line class="escena__borde" x1={caja.x + caja.ancho} x2={caja.x + caja.ancho} y1="24" y2="276"></line>
+				</g>
 			</g>
-			<line class="anim-biseccion__eje" x1="20" x2="420" y1="170" y2="170"></line>
-			<path class="anim-biseccion__curva" pathLength="1" d="M30 262 C 110 252, 170 214, 222 170 S 330 62, 410 38"></path>
-			<circle class="anim-biseccion__onda" cx="222" cy="170" r="8"></circle>
-			<circle class="anim-biseccion__raiz" cx="222" cy="170" r="7"></circle>
-			<text class="anim-biseccion__rotulo" x="252" y="204">f(x) = 0</text>
+
+			<g class="escena escena--newton" data-tono="naranja">
+				{
+					newton.map((t, i) => (
+						<g class={`escena__tangente escena__tangente--${i + 1}`}>
+							<line class="escena__guia" x1={t.x0} x2={t.x0} y1={ejeY} y2={t.y0}></line>
+							<line class="escena__recta" x1={t.x0} y1={t.y0} x2={t.x1} y2={ejeY}></line>
+							<circle class="escena__punto" cx={t.x0} cy={t.y0} r="5.5"></circle>
+						</g>
+					))
+				}
+			</g>
+
+			<g class="escena escena--trapecios" data-tono="lima">
+				{trapecios.map((puntos, i) => <polygon class={`escena__franja escena__franja--${i + 1}`} points={puntos}></polygon>)}
+			</g>
+
+			<line class="anim-metodos__eje" x1="20" x2="420" y1={ejeY} y2={ejeY}></line>
+			<path class="anim-metodos__curva" pathLength="1" d={curva}></path>
+			<g class="escena--raiz">
+				<circle class="anim-metodos__onda" cx={raizX} cy={ejeY} r="8"></circle>
+				<circle class="anim-metodos__raiz" cx={raizX} cy={ejeY} r="7"></circle>
+				<text class="anim-metodos__rotulo" x={raizX - 14} y={ejeY + 32} text-anchor="end">f(x) = 0</text>
+			</g>
 		</svg>
-		<figcaption>Así trabaja la <b>bisección</b>: parte el intervalo a la mitad hasta atrapar la raíz.</figcaption>
+		<figcaption>
+			<span class="anim-metodos__pie anim-metodos__pie--1">La <b>bisección</b> parte el intervalo a la mitad hasta atrapar la raíz.</span>
+			<span class="anim-metodos__pie anim-metodos__pie--2" aria-hidden="true">
+				<b>Newton-Raphson</b> sigue la tangente hasta donde cruza el cero.
+			</span>
+			<span class="anim-metodos__pie anim-metodos__pie--3" aria-hidden="true">
+				Los <b>trapecios</b> suman franjas para aproximar el área bajo la curva.
+			</span>
+		</figcaption>
 	</figure>
 </section>
 

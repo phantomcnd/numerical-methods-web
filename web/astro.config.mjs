@@ -51,6 +51,8 @@ export default defineConfig({
 				PageTitle: './src/components/PageTitle.astro',
 			},
 			lastUpdated: true,
+			// «Anterior/Siguiente» lo da la tarjeta de MarkdownContent.astro (con miniatura y color de unidad)
+			pagination: false,
 			// Bloques de código: las líneas largas saltan de línea (respetando la sangría de Python)
 			// en lugar de desplazarse de lado. Así se leen en el celular y no queda una zona con
 			// desplazamiento horizontal que no se puede recorrer con el teclado (WCAG 2.1.1).

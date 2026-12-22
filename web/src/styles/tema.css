@@ -107,7 +107,7 @@
 	--sl-font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 	--mn-serifa: 'Iowan Old Style', Charter, 'Sitka Text', Cambria, Georgia, serif;
 	--sl-line-height: 1.65;
-	--sl-content-width: 45rem; /* ~68 caracteres por línea */
+	--sl-content-width: 48rem; /* ~68 caracteres por línea, descontando el riel de la izquierda (4rem) */
 
 	/* Escala tipográfica: crece con la pantalla, entre un mínimo y un máximo (en rem, respeta el zoom) */
 	--mn-texto-cuerpo: 1.0625rem; /* 17 px */
@@ -151,19 +151,29 @@
    Contraste ≥ 5:1 como texto sobre el fondo y las tarjetas de su tema.
    Se aplican con data-tono="…" en un elemento; la lección entera lo toma del chip de su unidad. */
 :root { --u-c: #0e6a73; --u-o: #38b6c1; } /* sin unidad: el acento del sitio */
-[data-tono='azul'], :root:has(.leccion__unidad[data-tono='azul']) { --u-c: #1d64d1; --u-o: #6aa8ff; }
-[data-tono='violeta'], :root:has(.leccion__unidad[data-tono='violeta']) { --u-c: #6741d9; --u-o: #b197fc; }
-[data-tono='naranja'], :root:has(.leccion__unidad[data-tono='naranja']) { --u-c: #c2410c; --u-o: #ff9f5a; }
-[data-tono='verde'], :root:has(.leccion__unidad[data-tono='verde']) { --u-c: #0b7566; --u-o: #3dd6b5; }
-[data-tono='magenta'], :root:has(.leccion__unidad[data-tono='magenta']) { --u-c: #c2255c; --u-o: #ff7aa8; }
-[data-tono='lima'], :root:has(.leccion__unidad[data-tono='lima']) { --u-c: #4d7300; --u-o: #a9e34b; }
-[data-tono='cian'], :root:has(.leccion__unidad[data-tono='cian']) { --u-c: #0a7190; --u-o: #4fd1f0; }
-[data-tono='coral'], :root:has(.leccion__unidad[data-tono='coral']) { --u-c: #c92a2a; --u-o: #ff8a80; }
-[data-tono='indigo'], :root:has(.leccion__unidad[data-tono='indigo']) { --u-c: #3b48c4; --u-o: #8f9bff; }
+[data-tono='azul'], :root:has(.leccion__unidad[data-tono='azul']),
+.sidebar-content details:has(a[data-tono='azul']) { --u-c: #1d64d1; --u-o: #6aa8ff; }
+[data-tono='violeta'], :root:has(.leccion__unidad[data-tono='violeta']),
+.sidebar-content details:has(a[data-tono='violeta']) { --u-c: #6741d9; --u-o: #b197fc; }
+[data-tono='naranja'], :root:has(.leccion__unidad[data-tono='naranja']),
+.sidebar-content details:has(a[data-tono='naranja']) { --u-c: #c2410c; --u-o: #ff9f5a; }
+[data-tono='verde'], :root:has(.leccion__unidad[data-tono='verde']),
+.sidebar-content details:has(a[data-tono='verde']) { --u-c: #0b7566; --u-o: #3dd6b5; }
+[data-tono='magenta'], :root:has(.leccion__unidad[data-tono='magenta']),
+.sidebar-content details:has(a[data-tono='magenta']) { --u-c: #c2255c; --u-o: #ff7aa8; }
+[data-tono='lima'], :root:has(.leccion__unidad[data-tono='lima']),
+.sidebar-content details:has(a[data-tono='lima']) { --u-c: #4d7300; --u-o: #a9e34b; }
+[data-tono='cian'], :root:has(.leccion__unidad[data-tono='cian']),
+.sidebar-content details:has(a[data-tono='cian']) { --u-c: #0a7190; --u-o: #4fd1f0; }
+[data-tono='coral'], :root:has(.leccion__unidad[data-tono='coral']),
+.sidebar-content details:has(a[data-tono='coral']) { --u-c: #c92a2a; --u-o: #ff8a80; }
+[data-tono='indigo'], :root:has(.leccion__unidad[data-tono='indigo']),
+.sidebar-content details:has(a[data-tono='indigo']) { --u-c: #3b48c4; --u-o: #8f9bff; }
 
 /* --u: el tono del tema actual, con sus versiones suaves para fondos y bordes */
 :root,
-[data-tono] {
+[data-tono],
+.sidebar-content details:has(a[data-tono]) {
 	--u: var(--u-o);
 	--u-suave: color-mix(in oklab, var(--u) 13%, transparent);
 	--u-medio: color-mix(in oklab, var(--u) 28%, transparent);
@@ -172,7 +182,8 @@
 }
 
 :root[data-theme='light'],
-:root[data-theme='light'] [data-tono] {
+:root[data-theme='light'] [data-tono],
+:root[data-theme='light'] .sidebar-content details:has(a[data-tono]) {
 	--u: var(--u-c);
 	/* En claro, el fondo suave aclara poco: el texto se oscurece un poco para seguir ≥ 4.5:1 */
 	--u-texto: color-mix(in oklab, var(--u) 82%, black);

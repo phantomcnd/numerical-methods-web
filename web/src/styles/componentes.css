@@ -83,20 +83,49 @@ h1#_top {
 	border-bottom: 3px solid var(--u);
 }
 
+.content-panel:has(.leccion__unidad) .sl-container {
+	position: relative;
+}
+
 .content-panel:has(.leccion__unidad) .sl-container > :not(.leccion__marca) {
 	position: relative;
 	z-index: 1;
 }
 
+/* Ícono grande de la unidad: entero, a la derecha del título, dentro del ancho del contenido.
+   En pantallas angostas no hay lugar sin taparse con el texto: se oculta (el chip ya lo muestra). */
 .leccion__marca {
+	display: none;
 	position: absolute;
-	right: -2.5rem;
+	right: 0;
 	top: 50%;
 	translate: 0 -50%;
-	width: clamp(7rem, 18vw, 15rem);
+	width: clamp(7rem, 14vw, 10rem);
 	color: var(--u);
-	opacity: 0.14;
+	opacity: 0.16;
 	pointer-events: none;
+}
+
+@media (min-width: 50rem) {
+	.leccion__marca {
+		display: block;
+	}
+	.content-panel:has(.leccion__marca) h1#_top {
+		max-width: calc(100% - 9rem);
+	}
+}
+
+/* Columnas en pantallas anchas: Starlight centra el contenido respecto de toda la pantalla
+   y lo deja pegado al índice de la derecha. Aquí el índice tiene ancho fijo y el contenido
+   se centra en el espacio que queda entre el menú y el índice. */
+@media (min-width: 72rem) {
+	[data-has-sidebar][data-has-toc] .right-sidebar-container {
+		width: var(--sl-sidebar-width);
+	}
+	[data-has-sidebar][data-has-toc] .main-pane {
+		--sl-content-margin-inline: auto;
+		width: calc(100% - var(--sl-sidebar-width));
+	}
 }
 
 .leccion__marca svg {
@@ -665,6 +694,7 @@ h1#_top {
 	font-size: var(--mn-texto-etiqueta);
 	font-weight: var(--mn-peso-negrita);
 	white-space: nowrap;
+	justify-self: end;
 	color: var(--u);
 }
 
@@ -684,6 +714,7 @@ h1#_top {
 	.sl-markdown-content .tarjeta__estado {
 		grid-column: 1;
 		grid-row: auto;
+		justify-self: start;
 	}
 	.sl-markdown-content .tarjeta__lecciones {
 		grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
@@ -1327,7 +1358,8 @@ a.video:focus-visible {
 	@media (prefers-reduced-motion: no-preference) {
 		.seccion > :not(.seccion__estacion, .seccion__fase),
 		.metro__parada,
-		.caminos > li {
+		.caminos > li,
+		.paso-leccion {
 			animation: aparecer linear both;
 			animation-timeline: view();
 			animation-range: entry 0% entry 55%;
@@ -1498,54 +1530,39 @@ a.video:focus-visible {
 	text-align: center;
 }
 
-/* Animación de la bisección: el intervalo (caja) se parte a la mitad hasta atrapar la raíz */
-.anim-biseccion {
+/* Animación de la portada: tres métodos sobre la misma curva, uno tras otro (7 s cada uno).
+   Sin animación (menos movimiento) se ve solo la bisección, en su intervalo final. */
+.anim-metodos {
 	display: block;
 	width: 100%;
 	height: auto;
 }
 
-.anim-biseccion__rejilla line {
+.anim-metodos__rejilla line {
 	stroke: var(--sl-color-gray-6);
 	stroke-width: 1;
 }
 
-.anim-biseccion__eje {
+.anim-metodos__eje {
 	stroke: var(--sl-color-gray-4);
 	stroke-width: 1.5;
 }
 
-.anim-biseccion__curva {
+.anim-metodos__curva {
 	fill: none;
 	stroke: var(--sl-color-white);
 	stroke-width: 3.5;
 	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
-.anim-biseccion__caja {
-	transform-box: view-box;
-	transform-origin: 222px 150px;
-	scale: 0.18 1; /* sin animación: el intervalo final, ya cerca de la raíz */
-}
-
-.anim-biseccion__caja rect {
-	fill: var(--u-suave);
-}
-
-.anim-biseccion__borde {
-	stroke: var(--u);
-	stroke-width: 2.5;
-	stroke-dasharray: 6 5;
-	vector-effect: non-scaling-stroke;
-}
-
-.anim-biseccion__raiz {
+.anim-metodos__raiz {
 	fill: var(--mn-termino-3);
 	stroke: var(--mn-superficie);
 	stroke-width: 3;
 }
 
-.anim-biseccion__onda {
+.anim-metodos__onda {
 	fill: none;
 	stroke: var(--mn-termino-3);
 	stroke-width: 2;
@@ -1554,57 +1571,161 @@ a.video:focus-visible {
 	transform-origin: center;
 }
 
-.anim-biseccion__rotulo {
+.anim-metodos__rotulo {
 	font: var(--mn-peso-negrita) 15px var(--sl-font);
 	fill: var(--sl-color-white);
-	/* contorno del color de la tarjeta: el rótulo se lee aunque lo cruce el borde del intervalo */
+	/* contorno del color de la tarjeta: el rótulo se lee aunque lo cruce otra línea */
 	stroke: var(--mn-superficie);
 	stroke-width: 5px;
 	stroke-linejoin: round;
 	paint-order: stroke;
 }
 
+.escena__caja {
+	transform-box: view-box;
+	scale: 0.18 1;
+}
+
+.escena__caja rect {
+	fill: var(--u-suave);
+}
+
+.escena__borde {
+	stroke: var(--u);
+	stroke-width: 2.5;
+	stroke-dasharray: 6 5;
+	vector-effect: non-scaling-stroke;
+}
+
+.escena__guia {
+	stroke: var(--sl-color-gray-4);
+	stroke-width: 1.5;
+	stroke-dasharray: 4 4;
+}
+
+.escena__recta {
+	stroke: var(--u);
+	stroke-width: 3;
+	stroke-linecap: round;
+}
+
+.escena__punto {
+	fill: var(--u);
+	stroke: var(--mn-superficie);
+	stroke-width: 2.5;
+}
+
+.escena__franja {
+	fill: var(--u-medio);
+	stroke: var(--u);
+	stroke-width: 2;
+	stroke-linejoin: round;
+}
+
+.escena--newton,
+.escena--trapecios {
+	opacity: 0;
+}
+
+.portada__figura figcaption {
+	display: grid;
+}
+
+.anim-metodos__pie {
+	grid-area: 1 / 1;
+}
+
+.anim-metodos__pie--2,
+.anim-metodos__pie--3 {
+	visibility: hidden;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-	.anim-biseccion__curva {
+	.anim-metodos__curva {
 		stroke-dasharray: 1;
 		animation: trazar 1.6s ease-out both;
 	}
-	.anim-biseccion__caja {
-		animation: biseccion 7s ease-in-out 1.2s infinite both;
-	}
-	.anim-biseccion__onda {
+	.anim-metodos__onda {
 		animation: onda 1.8s ease-out 1.2s infinite;
 	}
+	.escena,
+	.escena__caja,
+	.escena__tangente,
+	.escena__franja,
+	.anim-metodos__pie {
+		animation-duration: 21s;
+		animation-delay: 1.2s;
+		animation-iteration-count: infinite;
+		animation-fill-mode: both;
+		animation-timing-function: ease-in-out;
+	}
+	.escena--biseccion,
+	.anim-metodos__pie--1 { animation-name: escena-1; }
+	.escena--newton,
+	.anim-metodos__pie--2 { animation-name: escena-2; }
+	.escena--trapecios,
+	.anim-metodos__pie--3 { animation-name: escena-3; }
+	.anim-metodos__pie { visibility: visible; }
+	.escena__caja { animation-name: partir; }
+	.escena__tangente--1 { animation-name: aparece-a; }
+	.escena__tangente--2 { animation-name: aparece-b; }
+	.escena__franja--1 { animation-name: franja-1; }
+	.escena__franja--2 { animation-name: franja-2; }
+	.escena__franja--3 { animation-name: franja-3; }
+	.escena__franja--4 { animation-name: franja-4; }
 }
 
 @keyframes trazar {
-	from {
-		stroke-dashoffset: 1;
-	}
-	to {
-		stroke-dashoffset: 0;
-	}
-}
-
-@keyframes biseccion {
-	0%, 10% { scale: 1 1; }
-	20%, 30% { scale: 0.5 1; }
-	40%, 50% { scale: 0.25 1; }
-	60%, 70% { scale: 0.125 1; }
-	80%, 92% { scale: 0.0625 1; }
-	100% { scale: 1 1; }
+	from { stroke-dashoffset: 1; }
+	to { stroke-dashoffset: 0; }
 }
 
 @keyframes onda {
-	from {
-		opacity: 0.8;
-		scale: 1;
-	}
-	to {
-		opacity: 0;
-		scale: 3.2;
-	}
+	from { opacity: 0.8; scale: 1; }
+	to { opacity: 0; scale: 3.2; }
 }
+
+/* Cada escena ocupa un tercio del ciclo */
+@keyframes escena-1 {
+	0% { opacity: 0; }
+	2%, 31% { opacity: 1; }
+	33.3%, 100% { opacity: 0; }
+}
+
+@keyframes escena-2 {
+	0%, 33.3% { opacity: 0; }
+	35.5%, 64.5% { opacity: 1; }
+	66.6%, 100% { opacity: 0; }
+}
+
+@keyframes escena-3 {
+	0%, 66.6% { opacity: 0; }
+	68.8%, 98% { opacity: 1; }
+	100% { opacity: 0; }
+}
+
+@keyframes partir {
+	0%, 4% { scale: 1 1; }
+	7%, 10% { scale: 0.5 1; }
+	13%, 16% { scale: 0.25 1; }
+	19%, 22% { scale: 0.125 1; }
+	25%, 100% { scale: 0.0625 1; }
+}
+
+@keyframes aparece-a {
+	0%, 37% { opacity: 0; }
+	41%, 100% { opacity: 1; }
+}
+
+@keyframes aparece-b {
+	0%, 47% { opacity: 0; }
+	51%, 100% { opacity: 1; }
+}
+
+@keyframes franja-1 { 0%, 70% { opacity: 0; } 73%, 100% { opacity: 1; } }
+@keyframes franja-2 { 0%, 74% { opacity: 0; } 77%, 100% { opacity: 1; } }
+@keyframes franja-3 { 0%, 78% { opacity: 0; } 81%, 100% { opacity: 1; } }
+@keyframes franja-4 { 0%, 82% { opacity: 0; } 85%, 100% { opacity: 1; } }
 
 /* ---------- Portada: por dónde empezar ---------- */
 .sl-markdown-content .caminos {
@@ -1673,4 +1794,251 @@ a.video:focus-visible {
 	.chip {
 		border: 1px solid CanvasText;
 	}
+}
+
+/* ---------- Qué incluye la lección (cabecera) ---------- */
+.leccion__incluye {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--mn-esp-2);
+	margin: var(--mn-esp-3) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.leccion__incluye li {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: var(--mn-esp-1) var(--mn-esp-2b);
+	font-size: var(--sl-text-sm);
+	font-weight: var(--mn-peso-medio);
+	color: var(--sl-color-gray-1);
+	background: var(--mn-superficie);
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: var(--mn-radio-pastilla);
+}
+
+.leccion__incluye .ico {
+	color: var(--u);
+}
+
+/* ---------- Menú lateral: cada unidad con su color ---------- */
+.sidebar-content details:has(a[data-tono]) > summary .group-label::before {
+	content: '';
+	display: inline-block;
+	flex: none;
+	width: 0.65rem;
+	height: 0.65rem;
+	margin-inline-end: var(--mn-esp-2);
+	border-radius: 50%;
+	background: var(--u);
+	vertical-align: 0.05em;
+}
+
+.sidebar-content details:has(a[data-tono]) > ul {
+	border-inline-start-color: var(--u-borde);
+}
+
+/* Lección vista (progreso guardado en este navegador): marca ✓ dibujada con bordes */
+.sidebar-content a[data-vista]::after,
+.leccion-mini[data-vista] .leccion-mini__titulo::after {
+	content: '';
+	display: inline-block;
+	flex: none;
+	width: 0.3rem;
+	height: 0.6rem;
+	margin-inline-start: var(--mn-esp-2);
+	border: solid var(--mn-exito);
+	border-width: 0 2px 2px 0;
+	rotate: 45deg;
+	translate: 0 -0.1em;
+}
+
+.sidebar-content a[data-vista][aria-current='page']::after {
+	border-color: currentColor;
+}
+
+/* Avance por unidad en la portada: anillo + «Viste N de M» */
+.sl-markdown-content .tarjeta__progreso {
+	grid-column: 2;
+	grid-row: 2;
+	justify-self: end;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--mn-esp-2);
+	font-size: var(--mn-texto-etiqueta);
+	font-weight: var(--mn-peso-negrita);
+	color: var(--sl-color-gray-2);
+	white-space: nowrap;
+}
+
+.sl-markdown-content .tarjeta__progreso[hidden] {
+	display: none;
+}
+
+.tarjeta__progreso::before {
+	content: '';
+	width: 1.1rem;
+	height: 1.1rem;
+	border-radius: 50%;
+	background: conic-gradient(var(--u) calc(var(--avance, 0) * 1%), var(--u-medio) 0);
+	mask: radial-gradient(circle, transparent 42%, #000 45%);
+}
+
+@media (max-width: 40rem) {
+	.sl-markdown-content .tarjeta__progreso {
+		grid-column: 1;
+		grid-row: auto;
+		justify-self: start;
+	}
+}
+
+/* ---------- Al terminar la lección: la siguiente ---------- */
+/* Va después del contenido de la lección (fuera de .sl-markdown-content) */
+.paso-leccion {
+	display: grid;
+	gap: var(--mn-esp-2);
+	margin-top: var(--mn-esp-4);
+	padding-top: var(--mn-esp-4);
+	border-top: 1px solid var(--sl-color-hairline);
+}
+
+.siguiente {
+	display: grid;
+	grid-template-columns: minmax(8rem, 13rem) 1fr auto;
+	align-items: center;
+	gap: var(--mn-esp-4);
+	padding: var(--mn-esp-3);
+	color: inherit;
+	text-decoration: none;
+	background: var(--mn-superficie);
+	border: 1px solid var(--sl-color-gray-5);
+	border-left: 6px solid var(--u);
+	border-radius: var(--mn-radio);
+	box-shadow: var(--mn-sombra);
+	transition:
+		border-color var(--mn-duracion),
+		box-shadow var(--mn-duracion),
+		translate var(--mn-duracion);
+}
+
+.siguiente:hover {
+	border-color: var(--u);
+	box-shadow: 0 14px 26px -16px var(--u);
+}
+
+.siguiente:focus-visible {
+	outline: 3px solid var(--u);
+	outline-offset: 3px;
+}
+
+.siguiente__dibujo {
+	display: block;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-radius: var(--mn-radio-chico);
+	background: color-mix(in oklab, var(--u) 7%, var(--mn-pizarra));
+	border: 1px solid var(--sl-color-hairline);
+}
+
+.siguiente__texto {
+	display: grid;
+	gap: var(--mn-esp-1);
+}
+
+.siguiente__etiqueta {
+	font-size: var(--mn-texto-etiqueta);
+	font-weight: var(--mn-peso-negrita);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--u);
+}
+
+.siguiente__titulo {
+	font-size: var(--mn-texto-seccion);
+	font-weight: var(--mn-peso-titulo);
+	line-height: 1.15;
+	color: var(--sl-color-white);
+	text-wrap: balance;
+}
+
+.siguiente:hover .siguiente__titulo {
+	text-decoration: underline;
+	text-underline-offset: 0.12em;
+}
+
+.siguiente__bajada {
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-2);
+	text-wrap: pretty;
+}
+
+.siguiente__flecha {
+	color: var(--u);
+	transition: translate var(--mn-duracion);
+}
+
+.siguiente__flecha svg {
+	width: 2rem;
+	height: 2rem;
+}
+
+.anterior {
+	justify-self: start;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+	padding-block: var(--mn-esp-2b); /* objetivo táctil de 44 px sin romper los espacios del texto */
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.siguiente:hover {
+		translate: 0 -3px;
+	}
+	.siguiente:hover .siguiente__flecha {
+		translate: 4px 0;
+	}
+}
+
+@media (max-width: 40rem) {
+	.siguiente {
+		grid-template-columns: 1fr auto;
+	}
+	.siguiente__dibujo {
+		grid-column: 1 / -1;
+	}
+}
+
+/* ---------- Gráfico paso a paso: las figuras se deslizan de un paso al siguiente ---------- */
+@media (prefers-reduced-motion: no-preference) {
+	.explorador__grafico :is(.intervalo, .punto) {
+		transition:
+			x 0.45s ease,
+			width 0.45s ease,
+			cx 0.45s ease,
+			cy 0.45s ease;
+	}
+	.explorador__grafico :is(.linea-v, .etiqueta) {
+		transition: transform 0.45s ease;
+	}
+}
+
+/* ---------- Transición suave entre páginas (navegadores que la admiten) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+	.leccion__unidad {
+		view-transition-name: chip-unidad;
+	}
+	h1#_top {
+		view-transition-name: titulo-pagina;
+	}
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.25s;
 }

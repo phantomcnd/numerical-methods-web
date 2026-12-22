@@ -6,11 +6,26 @@
 import { getEntry } from 'astro:content';
 import { icono, svgIcono } from '../lib/iconos.mjs';
 import Portada from './Portada.astro';
+import { tieneGrafico } from '../lib/datos-lecciones';
 
 const { entry } = Astro.locals.starlightRoute;
 const { data } = entry;
 const unidad = data.unidad ? await getEntry(data.unidad) : undefined;
 const esPortada = ['', 'index'].includes(entry.id); // la página de inicio
+
+// Qué trae la lección y cuánto lleva leerla (≈ 150 palabras por minuto: hay fórmulas y ejemplos)
+const palabras = (entry.body ?? '').split(/\s+/).filter(Boolean).length;
+const incluye = unidad
+	? [
+			{ icono: 'clock', texto: `${Math.max(1, Math.round(palabras / 150))} min de lectura` },
+			tieneGrafico(data.codigo) && { icono: 'cursor-click', texto: 'Gráfico paso a paso' },
+			data.codigo && { icono: 'play', texto: 'Código para ejecutar' },
+			data.videos.length > 0 && {
+				icono: 'play-circle',
+				texto: data.videos.length === 1 ? '1 video' : `${data.videos.length} videos`,
+			},
+		].filter((x): x is { icono: string; texto: string } => Boolean(x))
+	: [];
 ---
 
 {
@@ -24,6 +39,14 @@ const esPortada = ['', 'index'].includes(entry.id); // la página de inicio
 			</p>
 			<h1 id="_top">{data.title}</h1>
 			{data.description && <p class="leccion__bajada">{data.description}</p>}
+			<ul class="leccion__incluye" role="list" aria-label="Esta lección incluye">
+				{incluye.map((x) => (
+					<li>
+						<Fragment set:html={icono(x.icono)} />
+						{x.texto}
+					</li>
+				))}
+			</ul>
 			<span class="leccion__marca" aria-hidden="true" set:html={svgIcono(unidad.data.icono)} />
 		</>
 	) : (

@@ -1,14 +1,61 @@
 ---
-// Override de Starlight: igual que el original, más los scripts de los componentes interactivos.
-// Los scripts son pequeños; Pyodide (Python en el navegador) solo se descarga al pulsar «Ejecutar».
+// Override de Starlight: igual que el original, más
+// - al final de cada lección, la tarjeta «Siguiente lección» (con su miniatura y el color de su unidad)
+//   y un enlace pequeño a la anterior. Reemplaza los botones «Anterior/Siguiente» de Starlight;
+// - los scripts de los componentes interactivos (pequeños; Pyodide solo se descarga al pulsar «Ejecutar»).
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import { icono } from '../lib/iconos.mjs';
+import { enlace, miniaturaDe, recorrido, type Leccion, type Unidad } from '../lib/datos-lecciones';
+
+const { entry } = Astro.locals.starlightRoute;
+let anterior: Leccion | undefined;
+let siguiente: Leccion | undefined;
+let unidadSiguiente: Unidad | undefined;
+let mismaUnidad = false;
+if (entry.data.unidad) {
+	const { unidades, lecciones } = await recorrido();
+	const i = lecciones.findIndex((l) => l.id === entry.id);
+	anterior = i > 0 ? lecciones[i - 1] : undefined;
+	siguiente = i >= 0 ? lecciones[i + 1] : undefined;
+	const idSiguiente = siguiente?.data.unidad?.id;
+	unidadSiguiente = unidades.find((u) => u.id === idSiguiente);
+	mismaUnidad = siguiente?.data.unidad?.id === entry.data.unidad.id;
+}
+const dibujo = siguiente ? miniaturaDe(siguiente.data.codigo) : null;
 ---
 
 <Default><slot /></Default>
+
+{
+	entry.data.unidad && (anterior || siguiente) && (
+		<nav class="paso-leccion" aria-label="Seguir el recorrido">
+			{siguiente && unidadSiguiente && (
+				<a class="siguiente" href={enlace(siguiente.id)} data-tono={unidadSiguiente.data.tono}>
+					{dibujo && <span class="siguiente__dibujo" set:html={dibujo} />}
+					<span class="siguiente__texto">
+						<span class="siguiente__etiqueta">
+							{mismaUnidad ? 'Siguiente lección' : `Siguiente: empieza la ${unidadSiguiente.data.titulo.split(' · ')[0]}`}
+						</span>
+						<span class="siguiente__titulo">{siguiente.data.title}</span>
+						{siguiente.data.description && <span class="siguiente__bajada">{siguiente.data.description}</span>}
+					</span>
+					<Fragment set:html={icono('arrow-right', 'siguiente__flecha')} />
+				</a>
+			)}
+			{anterior && (
+				<a class="anterior" href={enlace(anterior.id)}>
+					<span class="sr-only">Lección anterior: </span>
+					<span aria-hidden="true">← Anterior:</span> {anterior.data.title}
+				</a>
+			)}
+		</nav>
+	)
+}
 
 <script>
 	import '../scripts/explorador-iteraciones';
 	import '../scripts/editor-python';
 	import '../scripts/zonas-desplazables';
 	import '../scripts/video-youtube';
+	import '../scripts/progreso';
 </script>
