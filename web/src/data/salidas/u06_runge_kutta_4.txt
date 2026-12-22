@@ -1,0 +1,5 @@
+t = 2 min: T = 77.3113 °C   (exacta: 77.3112)
+t = 4 min: T = 66.9227 °C   (exacta: 66.9224)
+t = 6 min: T = 58.4172 °C   (exacta: 58.4168)
+t = 8 min: T = 51.4534 °C   (exacta: 51.4530)
+t = 10 min: T = 45.7520 °C   (exacta: 45.7516)

@@ -1,0 +1,8 @@
+titulo: La física de los videojuegos, fotograma a fotograma
+area: Videojuegos
+descripcion: >-
+  En cada fotograma (60 veces por segundo), muchos motores de juego actualizan
+  la velocidad con la aceleración y la posición con la velocidad: un paso del
+  método de Euler (en su variante «semi-implícita», más estable). Es barato y
+  basta porque el paso de tiempo es muy pequeño.
+enlace: https://en.wikipedia.org/wiki/Semi-implicit_Euler_method

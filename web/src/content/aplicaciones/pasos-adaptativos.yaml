@@ -1,0 +1,7 @@
+titulo: Resolver EDO eligiendo solo el tamaño del paso
+area: Software científico
+descripcion: >-
+  MATLAB (ode23) y SciPy (método RK23) combinan un Runge-Kutta de orden 2 con
+  uno de orden 3: la diferencia entre ambos estima el error, y el programa
+  agranda o achica el paso para mantenerlo bajo la tolerancia pedida.
+enlace: https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.RK23.html

@@ -1,0 +1,5 @@
+día 1: sanos sin contagiar = 984.3, enfermos = 13.4
+día 10: sanos sin contagiar = 764.4, enfermos = 132.2
+día 20: sanos sin contagiar = 268.9, enfermos = 209.7
+día 30: sanos sin contagiar = 136.7, enfermos = 71.3
+día 40: sanos sin contagiar = 112.5, enfermos = 17.7

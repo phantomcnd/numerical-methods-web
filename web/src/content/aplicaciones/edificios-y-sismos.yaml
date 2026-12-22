@@ -1,0 +1,8 @@
+titulo: Edificios que resisten sismos
+area: Ingeniería civil
+descripcion: >-
+  Cada piso de un edificio se comporta como una masa unida a resortes
+  (columnas) y amortiguadores. Los ingenieros resuelven las EDO de segundo
+  orden del movimiento, paso a paso, con el registro de un terremoto real
+  para comprobar que la estructura aguanta.
+enlace: https://en.wikipedia.org/wiki/Structural_dynamics

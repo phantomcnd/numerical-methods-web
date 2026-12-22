@@ -113,7 +113,9 @@ referencias: ["Burden 2.1 p36", "Chapra 5.2 p124"]
 - [x] **U5 Integración y derivación completa (2026-12-21)**: trapecio, Simpson 1/3, Simpson 3/8,
       cuadratura de Gauss, integrales dobles y diferenciación numérica, con la potencia de un panel
       solar P(t) = sen(πt/12); librería en `matg/integracion.py`
-- [ ] Cada lección con su ejemplo probado en CI (hecho para U2 a U5 y U7: ejemplo, traza, salida y pytest)
+- [x] **U6 EDO completa (2026-12-21)**: Euler, Taylor de orden 2, Runge-Kutta 2 y 4, sistemas (modelo
+      SIR) y segundo orden (suspensión), con un café que se enfría; librería en `matg/edo.py`
+- [ ] Cada lección con su ejemplo probado en CI (hecho para U2 a U6 y U7: ejemplo, traza, salida y pytest)
 - [ ] Terminar las TAREAS pendientes de la librería (ceros en la diagonal, convergencia...)
 
 **Fase 3 – Valor agregado (2 semanas)**

@@ -31,6 +31,16 @@ import runpy
 import sys
 from pathlib import Path
 
+from matg.edo import (
+    heun,
+    paso_euler,
+    paso_heun,
+    paso_rk4,
+    rk4,
+    rk4_sistema,
+    segundo_orden_a_sistema,
+    taylor2,
+)
 from matg.edp import calor_explicito_tabla
 from matg.integracion import (
     GAUSS_LEGENDRE,
@@ -1028,6 +1038,262 @@ def traza_u05_diferenciacion():
     }
 
 
+# ---------- Unidad 6: ecuaciones diferenciales ordinarias ----------
+
+
+def _cafe(t, temperatura):
+    return -0.1 * (temperatura - 20)
+
+
+def _cafe_curvatura(t, temperatura):
+    return 0.01 * (temperatura - 20)
+
+
+def _cafe_exacto(t):
+    return 20 + 70 * math.exp(-0.1 * t)
+
+
+EJES_U6 = {"x": [-0.3, 10.3], "y": [38, 93]}
+
+
+def _curva_cafe():
+    xs, ys = _muestrear(_cafe_exacto, 0, 10)
+    return {"etiqueta": "temperatura exacta", "x": xs, "y": ys, "estilo": "referencia"}
+
+
+def _traza_cafe(titulo, ts, ys, pieza, explicar, columnas=None, fila=None):
+    """Una traza por paso: el camino recorrido hasta ahora, hecho de piezas."""
+    pasos = []
+    camino_x, camino_y = [_r(ts[0])], [_r(ys[0])]
+    for i in range(1, len(ts)):
+        px, py = pieza(ts[i - 1], ys[i - 1], ts[i] - ts[i - 1])
+        camino_x += px
+        camino_y += py
+        error = ys[i] - _cafe_exacto(ts[i])
+        pasos.append(
+            {
+                "fila": fila(i) if fila else [ts[i], _r(ys[i]), _r(_cafe_exacto(ts[i])), _r(error)],
+                "explicacion": explicar(i),
+                "marcas": [
+                    {"tipo": "curva", "x": list(camino_x), "y": list(camino_y)},
+                    *[_punto(t, y) for t, y in zip(ts[:i], ys[:i], strict=True)],
+                    _punto(ts[i], ys[i], f"{ys[i]:.2f} °C"),
+                ],
+            }
+        )
+    return {
+        "titulo": titulo,
+        "ejes": EJES_U6,
+        "curvas": [_curva_cafe()],
+        "columnas": columnas or ["t (min)", "T calculada", "T exacta", "Error"],
+        "pasos": pasos,
+    }
+
+
+def _pieza_recta(t, y, h):
+    return [_r(t + h)], [_r(paso_euler(_cafe, t, y, h))]
+
+
+def traza_u06_euler():
+    ts, ys = _avanzar_lista(paso_euler, 2, 5)
+
+    def explicar(i):
+        m = _cafe(ts[i - 1], ys[i - 1])
+        return (
+            f"Paso {i}: en T = {ys[i - 1]:.2f} °C la pendiente es {m:.3f} °C/min. Avanzamos "
+            f"recto 2 minutos: T = {ys[i - 1]:.2f} + 2·({m:.3f}) = {ys[i]:.2f} °C. "
+            "La recta no sigue la curva, y el error se acumula."
+        )
+
+    return _traza_cafe(
+        "Euler: avanzar en línea recta con la pendiente del inicio (pasos de 2 min)",
+        ts,
+        ys,
+        _pieza_recta,
+        explicar,
+    )
+
+
+def _avanzar_lista(paso, h, n):
+    ts, ys = [0.0], [90.0]
+    for _ in range(n):
+        ys.append(paso(_cafe, ts[-1], ys[-1], h))
+        ts.append(ts[-1] + h)
+    return ts, ys
+
+
+def traza_u06_taylor():
+    ts, ys = taylor2(_cafe, _cafe_curvatura, 0, 90, 2, 5)
+
+    def pieza(t, y, h):
+        ss = [h * k / 10 for k in range(1, 11)]
+        return (
+            [_r(t + s) for s in ss],
+            [_r(y + s * _cafe(t, y) + s**2 / 2 * _cafe_curvatura(t, y)) for s in ss],
+        )
+
+    def explicar(i):
+        y = ys[i - 1]
+        return (
+            f"Paso {i}: recta (pendiente {_cafe(0, y):.3f}) más curvatura "
+            f"({_cafe_curvatura(0, y):.4f}): la pieza es una parábola que se dobla como la "
+            f"curva real. T = {ys[i]:.2f} °C."
+        )
+
+    return _traza_cafe(
+        "Taylor con 3 términos: recta + curvatura en cada paso", ts, ys, pieza, explicar
+    )
+
+
+def traza_u06_runge_kutta_2():
+    ts, ys = heun(_cafe, 0, 90, 2, 5)
+
+    def pieza(t, y, h):
+        return [_r(t + h)], [_r(paso_heun(_cafe, t, y, h))]
+
+    def explicar(i):
+        t, y = ts[i - 1], ys[i - 1]
+        k1 = _cafe(t, y)
+        k2 = _cafe(t + 2, y + 2 * k1)
+        return (
+            f"Paso {i}: pendiente al inicio k1 = {k1:.3f}; un paso de prueba con k1 llega a "
+            f"{y + 2 * k1:.2f} °C, donde la pendiente es k2 = {k2:.3f}. Con el promedio "
+            f"{(k1 + k2) / 2:.3f}: T = {ys[i]:.2f} °C."
+        )
+
+    return _traza_cafe(
+        "Runge-Kutta 2 (Heun): promedio de la pendiente al inicio y al final",
+        ts,
+        ys,
+        pieza,
+        explicar,
+    )
+
+
+def traza_u06_runge_kutta_4():
+    ts, ys = rk4(_cafe, 0, 90, 2, 5)
+
+    def pieza(t, y, h):
+        return [_r(t + h)], [_r(paso_rk4(_cafe, t, y, h))]
+
+    def ks(i):
+        t, y, h = ts[i - 1], ys[i - 1], 2
+        k1 = _cafe(t, y)
+        k2 = _cafe(t + h / 2, y + h / 2 * k1)
+        k3 = _cafe(t + h / 2, y + h / 2 * k2)
+        k4 = _cafe(t + h, y + h * k3)
+        return k1, k2, k3, k4
+
+    def explicar(i):
+        k1, k2, k3, k4 = ks(i)
+        return (
+            f"Paso {i}: cuatro pendientes, {k1:.3f}, {k2:.3f}, {k3:.3f} y {k4:.3f}, "
+            f"promediadas con pesos 1, 2, 2, 1. T = {ys[i]:.4f} °C; la exacta es "
+            f"{_cafe_exacto(ts[i]):.4f}."
+        )
+
+    return _traza_cafe(
+        "Runge-Kutta 4: cuatro pendientes por paso (casi encima de la curva exacta)",
+        ts,
+        ys,
+        pieza,
+        explicar,
+        columnas=["t (min)", "k1", "k2", "k3", "k4", "T", "Error"],
+        fila=lambda i: [ts[i], *[_r(k) for k in ks(i)], _r(ys[i]), _r(ys[i] - _cafe_exacto(ts[i]))],
+    )
+
+
+def _sir(t, u):
+    s, i = u
+    return [-0.5 * s * i / 1000, 0.5 * s * i / 1000 - 0.2 * i]
+
+
+def traza_u06_sistemas():
+    _, finos = rk4_sistema(_sir, 0, [990, 10], 0.25, 160)
+    dias_finos = [k * 0.25 for k in range(161)]
+    ts, ys = rk4_sistema(_sir, 0, [990, 10], 1, 40)
+    pasos = []
+    for dia in [1, 10, 17, 20, 30, 40]:
+        s, i = ys[dia]
+        r = 1000 - s - i
+        extra = " Es el pico de la epidemia." if dia == 17 else ""
+        pasos.append(
+            {
+                "fila": [dia, _r(s), _r(i), _r(r)],
+                "explicacion": (
+                    f"Día {dia}: {s:.0f} sanos sin contagiar, {i:.0f} enfermos y {r:.0f} "
+                    f"recuperados.{extra} Las dos cantidades avanzan JUNTAS: cada una usa la "
+                    "otra para calcular su pendiente."
+                ),
+                "marcas": [
+                    {"tipo": "linea_v", "x": dia},
+                    _punto(dia, s, f"S = {s:.0f}"),
+                    _punto(dia, i, f"I = {i:.0f}"),
+                ],
+            }
+        )
+    return {
+        "titulo": "Modelo SIR con RK4: sanos (S) y enfermos (I) en un colegio de 1000",
+        "ejes": {"x": [0, 40], "y": [-30, 1040]},
+        "curvas": [
+            {
+                "etiqueta": "sanos sin contagiar (S)",
+                "x": dias_finos,
+                "y": [_r(u[0]) for u in finos],
+            },
+            {
+                "etiqueta": "enfermos (I)",
+                "x": dias_finos,
+                "y": [_r(u[1]) for u in finos],
+                "estilo": "referencia",
+            },
+        ],
+        "columnas": ["Día", "Sanos (S)", "Enfermos (I)", "Recuperados"],
+        "pasos": pasos,
+    }
+
+
+def traza_u06_segundo_orden():
+    sistema = segundo_orden_a_sistema(lambda t, x, v: -4 * x - 0.4 * v)
+    wd = 2 * math.sqrt(0.99)
+
+    def exacta(t):
+        return math.exp(-0.2 * t) * (math.cos(wd * t) + 0.2 / wd * math.sin(wd * t))
+
+    ts, us = rk4_sistema(sistema, 0, [1, 0], 0.25, 40)
+    xs_ref, ys_ref = _muestrear(exacta, 0, 10, 201)
+    pasos = []
+    for corte in [4, 8, 16, 24, 40]:
+        t, (x, v) = ts[corte], us[corte]
+        pasos.append(
+            {
+                "fila": [_r(t), _r(x), _r(v), _r(x - exacta(t))],
+                "explicacion": (
+                    f"t = {t:g} s ({corte} pasos de 0.25 s): posición {x:.4f} cm y velocidad "
+                    f"{v:.4f} cm/s. RK4 avanza las dos juntas; la oscilación se apaga por el "
+                    "amortiguador."
+                ),
+                "marcas": [
+                    {
+                        "tipo": "curva",
+                        "x": [_r(z) for z in ts[: corte + 1]],
+                        "y": [_r(u[0]) for u in us[: corte + 1]],
+                    },
+                    _punto(t, x, f"x = {x:.3f}"),
+                ],
+            }
+        )
+    return {
+        "titulo": "Suspensión: x'' = −4x − 0.4x', resuelta como sistema con RK4 (h = 0.25 s)",
+        "ejes": {"x": [0, 10], "y": [-0.75, 1.1]},
+        "curvas": [
+            {"etiqueta": "solución exacta", "x": xs_ref, "y": ys_ref, "estilo": "referencia"}
+        ],
+        "columnas": ["t (s)", "x (cm)", "v (cm/s)", "Error en x"],
+        "pasos": pasos,
+    }
+
+
 def traza_u07_calor_explicito():
     u0, lam, pasos = [100, 25, 25, 25, 50], 0.25, 20
     xs = [0, 0.25, 0.5, 0.75, 1]
@@ -1085,6 +1351,12 @@ TRAZAS = {
     "u05_cuadratura_gauss": traza_u05_cuadratura_gauss,
     "u05_integral_doble": traza_u05_integral_doble,
     "u05_diferenciacion": traza_u05_diferenciacion,
+    "u06_euler": traza_u06_euler,
+    "u06_taylor": traza_u06_taylor,
+    "u06_runge_kutta_2": traza_u06_runge_kutta_2,
+    "u06_runge_kutta_4": traza_u06_runge_kutta_4,
+    "u06_sistemas": traza_u06_sistemas,
+    "u06_segundo_orden": traza_u06_segundo_orden,
     "u07_calor_explicito": traza_u07_calor_explicito,
 }
 

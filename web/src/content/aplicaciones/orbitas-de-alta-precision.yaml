@@ -1,0 +1,8 @@
+titulo: Órbitas de satélites con muchísimas cifras
+area: Astronomía
+descripcion: >-
+  Para seguir asteroides o satélites durante años con enorme precisión, algunos
+  programas usan métodos de Taylor de orden alto: calculan automáticamente
+  muchas derivadas de la ecuación de movimiento y dan pasos largos sin perder
+  exactitud.
+enlace: https://en.wikipedia.org/wiki/Numerical_methods_for_ordinary_differential_equations

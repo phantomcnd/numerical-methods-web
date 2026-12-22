@@ -1,0 +1,8 @@
+titulo: El resolvedor de EDO de SciPy
+area: Software científico
+descripcion: >-
+  scipy.integrate.solve_ivp usa por defecto RK45 (Dormand-Prince): un
+  Runge-Kutta de orden 4 con otro de orden 5 para estimar el error y ajustar
+  el paso. Es la herramienta estándar para simular desde reacciones químicas
+  hasta trayectorias de drones.
+enlace: https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html
