@@ -1,0 +1,8 @@
+titulo: Calcular cuánto pesa el agua que desplaza un barco
+area: Ingeniería naval
+descripcion: >-
+  Los arquitectos navales miden el ancho del casco en secciones igualmente
+  espaciadas y calculan áreas y volúmenes con las reglas de Simpson (la 1/3 y
+  la 3/8, llamadas allí «primera» y «segunda» regla). Así saben cuánto se
+  hundirá el barco y si flotará estable.
+enlace: https://en.wikipedia.org/wiki/Simpson%27s_rule

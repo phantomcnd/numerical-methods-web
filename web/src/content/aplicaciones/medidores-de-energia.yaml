@@ -1,0 +1,8 @@
+titulo: Medidores de energía y relojes deportivos
+area: Dispositivos
+descripcion: >-
+  Un medidor eléctrico mide la potencia muchas veces por segundo y un reloj
+  deportivo mide la velocidad cada segundo. Para dar los kWh del mes o los
+  kilómetros recorridos, suman áreas de trapecios entre mediciones. En Python,
+  numpy.trapezoid hace exactamente eso con una lista de datos.
+enlace: https://numpy.org/doc/stable/reference/generated/numpy.trapezoid.html

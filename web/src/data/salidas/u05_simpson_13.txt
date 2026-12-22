@@ -1,0 +1,2 @@
+con 6 tramos: 7.642734410091835 kWh
+valor exacto: 7.639437268410976 kWh

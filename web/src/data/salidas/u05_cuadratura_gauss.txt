@@ -1,0 +1,3 @@
+Gauss con 2 puntos: 7.394286101754688 kWh
+Gauss con 3 puntos: 7.6447425275997745 kWh
+valor exacto:       7.639437268410976 kWh

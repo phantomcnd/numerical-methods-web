@@ -1,0 +1,2 @@
+con 2 tramos por lado: 0.5349024452597757
+con 16 tramos por lado: 0.5573885601614313

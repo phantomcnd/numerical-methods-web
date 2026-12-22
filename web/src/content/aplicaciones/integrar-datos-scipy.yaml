@@ -1,0 +1,8 @@
+titulo: Integrar mediciones de laboratorio
+area: Ciencia de datos
+descripcion: >-
+  Cuando se tienen datos medidos (por ejemplo, la concentración de un
+  medicamento en la sangre cada hora) y se quiere el área bajo la curva,
+  scipy.integrate.simpson aplica la regla de Simpson a la tabla. En
+  farmacología, esa área («AUC») indica cuánto medicamento absorbió el cuerpo.
+enlace: https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.simpson.html

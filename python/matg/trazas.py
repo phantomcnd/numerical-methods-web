@@ -32,6 +32,17 @@ import sys
 from pathlib import Path
 
 from matg.edp import calor_explicito_tabla
+from matg.integracion import (
+    GAUSS_LEGENDRE,
+    cuadratura_gauss,
+    diferencia_adelante,
+    diferencia_atras,
+    diferencia_central,
+    integral_doble_trapecio,
+    simpson_13,
+    simpson_38,
+    trapecio,
+)
 from matg.interpolacion import (
     base_lagrange,
     coeficientes_newton,
@@ -39,6 +50,7 @@ from matg.interpolacion import (
     evaluar_newton,
     evaluar_polinomio,
     evaluar_trazador,
+    lagrange,
     punto_parametrico,
     trazador_cubico_natural,
     vandermonde,
@@ -807,6 +819,215 @@ def traza_u04_parametrica():
     }
 
 
+# ---------- Unidad 5: integración y derivación ----------
+
+
+def _potencia(t):
+    return math.sin(math.pi * t / 12)
+
+
+ENERGIA_EXACTA = 24 / math.pi
+EJES_U5 = {"x": [-0.5, 12.5], "y": [-0.12, 1.15]}
+
+
+def _curva_potencia():
+    xs, ys = _muestrear(_potencia, 0, 12)
+    return {"etiqueta": "potencia real P(t)", "x": xs, "y": ys, "estilo": "referencia"}
+
+
+def _piezas(n, grado):
+    """Curva hecha de polinomios de interpolación de `grado`, cada `grado` tramos."""
+    h = 12 / n
+    xs, ys = [], []
+    for inicio in range(0, n, grado):
+        nodos = [(inicio + k) * h for k in range(grado + 1)]
+        valores = [_potencia(t) for t in nodos]
+        for k in range(21):
+            t = nodos[0] + k * (nodos[-1] - nodos[0]) / 20
+            xs.append(_r(t))
+            ys.append(_r(lagrange(nodos, valores, t)))
+    return {"tipo": "curva", "x": xs, "y": ys}
+
+
+def _nodos(n):
+    h = 12 / n
+    return [_punto(i * h, _potencia(i * h)) for i in range(n + 1)]
+
+
+def _paso_regla(n, valor, explicacion, marcas):
+    return {
+        "fila": [n, _r(12 / n), _r(valor), _r(valor - ENERGIA_EXACTA)],
+        "explicacion": f"{explicacion} Resultado: {valor:.4f} kWh (exacto: {ENERGIA_EXACTA:.4f}).",
+        "marcas": marcas,
+    }
+
+
+def _traza_regla(titulo, ns, regla, grado, explicar):
+    pasos = [
+        _paso_regla(n, regla(_potencia, 0, 12, n), explicar(n), [_piezas(n, grado), *_nodos(n)])
+        for n in ns
+    ]
+    return {
+        "titulo": titulo,
+        "ejes": EJES_U5,
+        "curvas": [_curva_potencia()],
+        "columnas": ["Tramos n", "h (horas)", "Energía (kWh)", "Error"],
+        "pasos": pasos,
+    }
+
+
+def traza_u05_trapecio():
+    def explicar(n):
+        if n == 1:
+            return (
+                "Con 1 tramo, el trapecio une (0, 0) con (12, 0): ¡área cero! Los extremos "
+                "no ven la curva."
+            )
+        return f"Con {n} tramos de {12 / n:g} h, cada trozo de curva se cambia por una recta."
+
+    return _traza_regla(
+        "Trapecio: energía del panel = área bajo P(t) = sen(πt/12)",
+        [1, 2, 3, 6, 12],
+        trapecio,
+        1,
+        explicar,
+    )
+
+
+def traza_u05_simpson_13():
+    def explicar(n):
+        return f"Con {n} tramos: {n // 2} parábola{'s' if n > 2 else ''}, una cada dos tramos."
+
+    return _traza_regla(
+        "Simpson 1/3: una parábola cada dos tramos", [2, 4, 6, 12], simpson_13, 2, explicar
+    )
+
+
+def traza_u05_simpson_38():
+    def explicar(n):
+        return f"Con {n} tramos: {n // 3} cúbica{'s' if n > 3 else ''}, una cada tres tramos."
+
+    return _traza_regla(
+        "Simpson 3/8: una cúbica cada tres tramos", [3, 6, 12], simpson_38, 3, explicar
+    )
+
+
+def traza_u05_cuadratura_gauss():
+    pasos = []
+    for k in sorted(GAUSS_LEGENDRE):
+        nodos = [6 + 6 * t for t in GAUSS_LEGENDRE[k][0]]
+        valores = [_potencia(t) for t in nodos]
+        xs, ys = _muestrear(lambda t, n=nodos, v=valores: lagrange(n, v, t), 0, 12, 61)
+        valor = cuadratura_gauss(_potencia, 0, 12, k)
+        lista = ", ".join(f"{t:.2f}" for t in nodos)
+        pasos.append(
+            {
+                "fila": [k, lista, _r(valor), _r(valor - ENERGIA_EXACTA)],
+                "explicacion": (
+                    f"Con {k} punto{'s' if k > 1 else ''} en t = {lista}. La curva gruesa pasa "
+                    f"por {'ese punto' if k == 1 else 'esos puntos'} y su área es la estimación: "
+                    f"{valor:.4f} kWh."
+                ),
+                "marcas": [
+                    {"tipo": "curva", "x": xs, "y": ys},
+                    *[_punto(t, v) for t, v in zip(nodos, valores, strict=True)],
+                ],
+            }
+        )
+    return {
+        "titulo": "Cuadratura de Gauss: pocos puntos, en lugares elegidos",
+        "ejes": {"x": [-0.5, 12.5], "y": [-0.3, 1.35]},
+        "curvas": [_curva_potencia()],
+        "columnas": ["Puntos", "Dónde (t)", "Energía (kWh)", "Error"],
+        "pasos": pasos,
+    }
+
+
+def traza_u05_integral_doble():
+    def loma(x, y):
+        return math.exp(-(x * x + y * y))
+
+    fila_exacta = math.sqrt(math.pi) / 2 * math.erf(1)  # ∫₀¹ e^(−y²) dy
+    exacta = fila_exacta**2
+    xs_ref, ys_ref = _muestrear(lambda x: math.exp(-x * x) * fila_exacta, 0, 1)
+    pasos = []
+    for n in [1, 2, 4, 8]:
+        nodos = [i / n for i in range(n + 1)]
+        cortes = [trapecio(lambda y, x=x: loma(x, y), 0, 1, n) for x in nodos]
+        valor = integral_doble_trapecio(loma, 0, 1, 0, 1, n, n)
+        pasos.append(
+            {
+                "fila": [n, (n + 1) ** 2, _r(valor), _r(valor - exacta)],
+                "explicacion": (
+                    f"{n} tramo{'s' if n > 1 else ''} por lado ({(n + 1) ** 2} alturas). Cada "
+                    "punto es el área de un corte de la loma (trapecio en y); la línea los une "
+                    f"y su área (trapecio en x) es el volumen: {valor:.4f}."
+                ),
+                "marcas": [
+                    {"tipo": "curva", "x": nodos, "y": [_r(c) for c in cortes]},
+                    *[_punto(x, c) for x, c in zip(nodos, cortes, strict=True)],
+                ],
+            }
+        )
+    return {
+        "titulo": "Integral doble: área de cada corte de la loma, y luego área de los cortes",
+        "ejes": {"x": [-0.03, 1.03], "y": [0, 0.85]},
+        "curvas": [
+            {
+                "etiqueta": "área exacta de cada corte",
+                "x": xs_ref,
+                "y": ys_ref,
+                "estilo": "referencia",
+            }
+        ],
+        "columnas": ["Tramos por lado", "Alturas usadas", "Volumen", "Error"],
+        "pasos": pasos,
+    }
+
+
+def traza_u05_diferenciacion():
+    exacta = math.pi / 12 * math.cos(math.pi / 3)
+    t0 = 4
+    casos = [
+        ("adelante", 2, diferencia_adelante, (t0, t0 + 2)),
+        ("atrás", 2, diferencia_atras, (t0 - 2, t0)),
+        ("central", 2, diferencia_central, (t0 - 2, t0 + 2)),
+        ("central", 1, diferencia_central, (t0 - 1, t0 + 1)),
+        ("central", 0.5, diferencia_central, (t0 - 0.5, t0 + 0.5)),
+    ]
+    tangente = _recta(t0, _potencia(t0), t0 + 1, _potencia(t0) + exacta, 0, 9)
+    pasos = []
+    for nombre, h, formula, (izq, der) in casos:
+        m = formula(_potencia, t0, h)
+        pasos.append(
+            {
+                "fila": [nombre, h, _r(m), _r(m - exacta)],
+                "explicacion": (
+                    f"Diferencia {nombre} con h = {h:g}: pendiente de la recta que une "
+                    f"t = {izq:g} y t = {der:g}. Da {m:.4f}; la tangente real (punteada) "
+                    f"tiene pendiente {exacta:.4f}."
+                ),
+                "marcas": [
+                    {"tipo": "curva", **_recta(izq, _potencia(izq), der, _potencia(der), 0, 9)},
+                    _punto(izq, _potencia(izq)),
+                    _punto(der, _potencia(der)),
+                    _punto(t0, _potencia(t0), "t = 4" if nombre != "central" else None),
+                ],
+            }
+        )
+    xs, ys = _muestrear(_potencia, 0, 9)
+    return {
+        "titulo": "Pendiente de P(t) en t = 4 h con rectas que pasan por puntos cercanos",
+        "ejes": {"x": [0, 9], "y": [-0.1, 1.4]},
+        "curvas": [
+            {"etiqueta": "potencia P(t)", "x": xs, "y": ys},
+            {"etiqueta": "tangente real", **tangente, "estilo": "referencia"},
+        ],
+        "columnas": ["Fórmula", "h", "Pendiente", "Error"],
+        "pasos": pasos,
+    }
+
+
 def traza_u07_calor_explicito():
     u0, lam, pasos = [100, 25, 25, 25, 50], 0.25, 20
     xs = [0, 0.25, 0.5, 0.75, 1]
@@ -858,6 +1079,12 @@ TRAZAS = {
     "u04_trazador_lineal": traza_u04_trazador_lineal,
     "u04_trazador_cubico": traza_u04_trazador_cubico,
     "u04_parametrica": traza_u04_parametrica,
+    "u05_trapecio": traza_u05_trapecio,
+    "u05_simpson_13": traza_u05_simpson_13,
+    "u05_simpson_38": traza_u05_simpson_38,
+    "u05_cuadratura_gauss": traza_u05_cuadratura_gauss,
+    "u05_integral_doble": traza_u05_integral_doble,
+    "u05_diferenciacion": traza_u05_diferenciacion,
     "u07_calor_explicito": traza_u07_calor_explicito,
 }
 

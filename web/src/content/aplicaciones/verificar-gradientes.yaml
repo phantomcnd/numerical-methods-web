@@ -1,0 +1,8 @@
+titulo: Revisar las derivadas de una red neuronal
+area: Inteligencia artificial
+descripcion: >-
+  Para entrenar una red neuronal se calculan derivadas con fórmulas exactas
+  (retropropagación). Para comprobar que esas fórmulas están bien programadas,
+  se comparan con diferencias centrales: (f(x + h) − f(x − h)) / 2h. Esta
+  técnica se llama «verificación de gradientes».
+enlace: https://en.wikipedia.org/wiki/Finite_difference

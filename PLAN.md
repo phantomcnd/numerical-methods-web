@@ -110,7 +110,10 @@ referencias: ["Burden 2.1 p36", "Chapra 5.2 p124"]
 - [x] **U4 Interpolación completa (2026-12-21)**: Vandermonde, diferencias divididas de Newton, Lagrange,
       trazador lineal, trazador cúbico natural e interpolación paramétrica, todas con los puntos
       (0, 1), (1, 3), (2, 3), (3, 7); librería en `matg/interpolacion.py`
-- [ ] Cada lección con su ejemplo probado en CI (hecho para U2, U3, U4 y U7: ejemplo, traza, salida y pytest)
+- [x] **U5 Integración y derivación completa (2026-12-21)**: trapecio, Simpson 1/3, Simpson 3/8,
+      cuadratura de Gauss, integrales dobles y diferenciación numérica, con la potencia de un panel
+      solar P(t) = sen(πt/12); librería en `matg/integracion.py`
+- [ ] Cada lección con su ejemplo probado en CI (hecho para U2 a U5 y U7: ejemplo, traza, salida y pytest)
 - [ ] Terminar las TAREAS pendientes de la librería (ceros en la diagonal, convergencia...)
 
 **Fase 3 – Valor agregado (2 semanas)**

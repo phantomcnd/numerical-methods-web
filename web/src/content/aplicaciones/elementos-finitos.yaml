@@ -1,0 +1,8 @@
+titulo: Simulación de estructuras por elementos finitos
+area: Ingeniería
+descripcion: >-
+  Los programas que simulan puentes, autos y prótesis dividen la pieza en
+  millones de elementos pequeños y en cada uno calculan integrales. Para no
+  gastar evaluaciones, usan la cuadratura de Gauss: cada elemento se integra
+  con unos pocos «puntos de Gauss» bien ubicados.
+enlace: https://en.wikipedia.org/wiki/Finite_element_method

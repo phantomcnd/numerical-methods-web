@@ -1,0 +1,8 @@
+titulo: Volumen de tierra para una obra
+area: Topografía
+descripcion: >-
+  Antes de construir una carretera, se mide la altura del terreno en una
+  cuadrícula y se calcula cuánta tierra hay que cortar o rellenar. El «método
+  de la cuadrícula» que usan los programas de topografía es una integral
+  doble con la regla del trapecio en las dos direcciones.
+enlace: https://en.wikipedia.org/wiki/Cut_and_fill
