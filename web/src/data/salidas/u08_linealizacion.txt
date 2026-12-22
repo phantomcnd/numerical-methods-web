@@ -1,0 +1,2 @@
+y = 2.9672·e^(0.5460·x)
+mes 6: 78.5 mil usuarios

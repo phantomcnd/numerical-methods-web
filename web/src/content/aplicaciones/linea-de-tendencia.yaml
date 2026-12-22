@@ -1,0 +1,8 @@
+titulo: Líneas de tendencia en hojas de cálculo
+area: Ofimática y análisis de datos
+descripcion: >-
+  Cuando en Excel o Google Sheets eliges «agregar línea de tendencia» en un
+  gráfico de dispersión, el programa calcula la recta de mínimos cuadrados (o
+  una exponencial, potencial o polinomial) y puede mostrar su ecuación y el
+  valor de r².
+enlace: https://en.wikipedia.org/wiki/Linear_trend_estimation

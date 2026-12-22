@@ -1,0 +1,8 @@
+titulo: Regresión en aprendizaje automático
+area: Inteligencia artificial
+descripcion: >-
+  La regresión lineal es el primer modelo de machine learning: predecir un
+  número (un precio, una demanda) a partir de varias variables. LinearRegression
+  de scikit-learn resuelve el mismo problema de mínimos cuadrados de esta
+  unidad, con métodos numéricos estables.
+enlace: https://scikit-learn.org/stable/modules/linear_model.html

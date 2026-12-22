@@ -79,6 +79,15 @@ from matg.raices import (
     punto_fijo_tabla,
     secante_tabla,
 )
+from matg.regresion import (
+    ajuste_exponencial,
+    coeficiente_determinacion,
+    evaluar_multiple,
+    regresion_lineal,
+    regresion_multiple,
+    regresion_polinomial,
+    suma_residuos,
+)
 from matg.sistemas import factorizar_lu, gauss_seidel, jacobi, numero_condicion, resolver_lu
 
 DECIMALES = 6
@@ -1494,6 +1503,223 @@ def traza_u07_onda():
     }
 
 
+# --- Unidad 8: regresión ---------------------------------------------------------------
+
+ESTUDIO = ([1, 2, 3, 4, 5, 6, 7], [0.5, 2.5, 2.0, 4.0, 3.5, 6.0, 5.5])
+EJES_U8_RECTA = {"x": [0, 8], "y": [-1.6, 8.6]}
+
+
+def _residuos(xs, ys, f):
+    """Un segmento vertical por dato, del punto a la curva del modelo."""
+    return [
+        {"tipo": "curva", "x": [_r(x), _r(x)], "y": [_r(y), _r(f(x))]}
+        for x, y in zip(xs, ys, strict=True)
+    ]
+
+
+def traza_u08_minimos_cuadrados():
+    xs, ys = ESTUDIO
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    a0, a1 = regresion_lineal(xs, ys)
+    pasos = [
+        {
+            "fila": ["solo datos", "—", "—"],
+            "explicacion": (
+                f"Los 7 datos y su punto promedio ({mx:g}, {my:.2f}). La mejor recta "
+                "(línea punteada) siempre pasa por ese punto."
+            ),
+            "marcas": [*_puntos_datos(xs, ys), _punto(mx, my, "promedio")],
+        }
+    ]
+    intentos = [
+        (0, "Recta horizontal (pendiente 0): no sigue la subida de los datos."),
+        (0.5, "Pendiente 0.5: mejor, pero los datos de la derecha quedan por encima."),
+        (1.2, "Pendiente 1.2: se pasa; ahora los de la derecha quedan por debajo."),
+        (a1, "Mínimos cuadrados: la pendiente que hace MÍNIMA la suma de cuadrados."),
+    ]
+    for m, texto in intentos:
+
+        def f(x, m=m):
+            return my + m * (x - mx)
+
+        sr = suma_residuos(ys, [f(x) for x in xs])
+        pasos.append(
+            {
+                "fila": [f"pendiente {m:.4g}", _r(m), _r(sr)],
+                "explicacion": (
+                    f"{texto} Las rayas verticales son los residuos (dato − recta); "
+                    f"la suma de sus cuadrados es Sr = {sr:.2f}."
+                ),
+                "marcas": [
+                    _curva_de(f, 0, 8, 2),
+                    *_residuos(xs, ys, f),
+                    *_puntos_datos(xs, ys),
+                ],
+            }
+        )
+    xr, yr = _muestrear(lambda x: a0 + a1 * x, 0, 8, 2)
+    return {
+        "titulo": "Mínimos cuadrados: la recta con la menor suma de residuos al cuadrado",
+        "ejes": EJES_U8_RECTA,
+        "curvas": [{"etiqueta": "mejor recta", "x": xr, "y": yr, "estilo": "referencia"}],
+        "columnas": ["Recta", "Pendiente", "Sr"],
+        "pasos": pasos,
+    }
+
+
+APP = ([0, 1, 2, 3, 4, 5], [3, 5, 9, 15, 27, 45])
+
+
+def traza_u08_linealizacion():
+    xs, ys = APP
+    b0, b1 = regresion_lineal(xs, ys)
+    a, b = ajuste_exponencial(xs, ys)
+    sr_recta = suma_residuos(ys, [b0 + b1 * x for x in xs])
+    sr_exp = suma_residuos(ys, [a * math.exp(b * x) for x in xs])
+    mes6 = a * math.exp(b * 6)
+    pasos = [
+        {
+            "fila": ["datos", "—", "—"],
+            "explicacion": (
+                "Usuarios (miles) en los primeros 6 meses. Cada mes crecen más que el anterior: "
+                "la nube de puntos se curva hacia arriba."
+            ),
+            "marcas": _puntos_datos(xs, ys),
+        },
+        {
+            "fila": ["recta", f"y = {b0:.2f} + {b1:.2f}x", _r(sr_recta)],
+            "explicacion": (
+                f"Una recta no sirve: en el mes 0 predice {b0:.2f} mil usuarios (¡negativo!) y "
+                f"se aleja de los datos. Sr = {sr_recta:.1f}."
+            ),
+            "marcas": [
+                _curva_de(lambda x: b0 + b1 * x, 0, 6, 2),
+                *_residuos(xs, ys, lambda x: b0 + b1 * x),
+                *_puntos_datos(xs, ys),
+            ],
+        },
+        {
+            "fila": ["exponencial", f"y = {a:.3f}·e^({b:.3f}x)", _r(sr_exp)],
+            "explicacion": (
+                f"Recta sobre (x, ln y) y luego se deshace el logaritmo: y = {a:.3f}·e^({b:.3f}x). "
+                f"Pasa casi por todos los puntos: Sr = {sr_exp:.2f}."
+            ),
+            "marcas": [
+                _curva_de(lambda x: a * math.exp(b * x), 0, 6),
+                *_puntos_datos(xs, ys),
+            ],
+        },
+        {
+            "fila": ["predicción", "mes 6", _r(mes6)],
+            "explicacion": (
+                f"Con el modelo exponencial, en el mes 6 se esperan unos {mes6:.1f} mil usuarios."
+            ),
+            "marcas": [
+                _curva_de(lambda x: a * math.exp(b * x), 0, 6),
+                *_puntos_datos(xs, ys),
+                _punto(6, mes6, f"mes 6: {mes6:.1f}"),
+            ],
+        },
+    ]
+    return {
+        "titulo": "Linealización: un modelo exponencial ajustado con una recta sobre ln(y)",
+        "ejes": {"x": [-0.3, 6.6], "y": [-8, 88]},
+        "curvas": [],
+        "columnas": ["Modelo", "Ecuación", "Sr"],
+        "pasos": pasos,
+    }
+
+
+AUTO = ([0, 1, 2, 3, 4, 5], [2.1, 7.7, 13.6, 27.2, 40.9, 61.1])
+
+
+def traza_u08_regresion_polinomial():
+    xs, ys = AUTO
+    pasos = []
+    textos = {
+        1: "La recta no puede seguir la curvatura: queda muy lejos al inicio y al final.",
+        2: "La parábola sigue muy bien a los datos con solo 3 coeficientes.",
+        3: "Grado 3 casi no mejora: el término x³ apenas vale 0.076.",
+        5: "Grado 5 pasa por los 6 puntos (Sr = 0), pero entre ellos se tuerce y fuera de "
+        "ellos se dispara: está copiando el ruido. Es el sobreajuste.",
+    }
+    for grado, texto in textos.items():
+        coef = regresion_polinomial(xs, ys, grado)
+        pred = [evaluar_polinomio(coef, x) for x in xs]
+        sr = suma_residuos(ys, pred)
+        sr = 0.0 if sr < 1e-9 else sr
+        r2 = coeficiente_determinacion(ys, pred)
+        fuera = evaluar_polinomio(coef, 5.5)
+        pasos.append(
+            {
+                "fila": [grado, _r(sr), _r(r2), _r(fuera)],
+                "explicacion": (
+                    f"Grado {grado}: Sr = {sr:.2f}, r² = {r2:.4f}. {texto} "
+                    f"En x = 5.5 predice {fuera:.1f} m."
+                ),
+                "marcas": [
+                    _curva_de(lambda x, c=coef: evaluar_polinomio(c, x), 0, 5.5),
+                    *_puntos_datos(xs, ys),
+                    _punto(5.5, fuera, f"{fuera:.1f}"),
+                ],
+            }
+        )
+    return {
+        "titulo": "Regresión polinomial: más grado no siempre es mejor",
+        "ejes": {"x": [-0.3, 6], "y": [-8, 95]},
+        "curvas": [],
+        "columnas": ["Grado", "Sr", "r²", "y en x = 5.5"],
+        "pasos": pasos,
+    }
+
+
+HELADOS = ([0, 2, 2.5, 1, 4, 7], [0, 1, 2, 3, 6, 2], [5, 10, 9, 0, 3, 27])
+
+
+def traza_u08_regresion_multiple():
+    x1, x2, y = HELADOS
+    modelos = [
+        (
+            "solo temperatura",
+            [x1],
+            "Con una sola variable, varios puntos quedan lejos de la "
+            "diagonal: la lluvia también importa.",
+        ),
+        (
+            "solo lluvia",
+            [x2],
+            "La lluvia sola explica muy poco: los puntos quedan casi en una línea horizontal.",
+        ),
+        (
+            "temperatura y lluvia",
+            [x1, x2],
+            "Con las dos variables a la vez, todos los puntos caen "
+            "sobre la diagonal: el modelo y = 5 + 4·x1 − 3·x2 reproduce cada dato.",
+        ),
+    ]
+    pasos = []
+    for nombre, columnas, texto in modelos:
+        coef = regresion_multiple(columnas, y)
+        filas = list(zip(*columnas, strict=True))
+        pred = [evaluar_multiple(coef, list(f)) for f in filas]
+        r2 = coeficiente_determinacion(y, pred)
+        pasos.append(
+            {
+                "fila": [nombre, _r(r2)],
+                "explicacion": f"Modelo con {nombre}: r² = {r2:.3f}. {texto}",
+                "marcas": [_punto(m, p) for m, p in zip(y, pred, strict=True)],
+            }
+        )
+    diagonal = {"x": [-2, 29], "y": [-2, 29]}
+    return {
+        "titulo": "Regresión múltiple: ventas predichas (vertical) contra ventas medidas",
+        "ejes": {"x": [-2, 29], "y": [-2, 29]},
+        "curvas": [{"etiqueta": "predicción perfecta", **diagonal, "estilo": "referencia"}],
+        "columnas": ["Variables del modelo", "r²"],
+        "pasos": pasos,
+    }
+
+
 # Nombre de la traza (igual al archivo de python/examples sin .py) -> función que la genera.
 TRAZAS = {
     "u02_biseccion": traza_u02_biseccion,
@@ -1530,6 +1756,10 @@ TRAZAS = {
     "u07_laplace_iterativo": traza_u07_laplace_iterativo,
     "u07_laplace_sistema": traza_u07_laplace_sistema,
     "u07_onda": traza_u07_onda,
+    "u08_minimos_cuadrados": traza_u08_minimos_cuadrados,
+    "u08_linealizacion": traza_u08_linealizacion,
+    "u08_regresion_polinomial": traza_u08_regresion_polinomial,
+    "u08_regresion_multiple": traza_u08_regresion_multiple,
 }
 
 

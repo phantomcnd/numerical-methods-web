@@ -1,0 +1,7 @@
+titulo: Ley de Moore
+area: Historia de la computación
+descripcion: >-
+  La observación de que la cantidad de transistores de un chip se duplica cada
+  dos años sale de ajustar un modelo exponencial a los datos de muchos
+  procesadores: en escala logarítmica, los puntos forman casi una recta.
+enlace: https://en.wikipedia.org/wiki/Moore%27s_law

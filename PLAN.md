@@ -117,7 +117,9 @@ referencias: ["Burden 2.1 p36", "Chapra 5.2 p124"]
       SIR) y segundo orden (suspensión), con un café que se enfría; librería en `matg/edo.py`
 - [x] **U7 EDP completa (2026-12-21)**: calor explícito e implícito (Thomas), Laplace por Liebmann y
       como sistema, y onda (cuerda pulsada); librería en `matg/edp.py`
-- [ ] Cada lección con su ejemplo probado en CI (hecho para U2 a U7: ejemplo, traza, salida y pytest)
+- [x] **U8 Regresión completa (2026-12-21)**: mínimos cuadrados con r², linealización (exponencial y
+      potencia), regresión polinomial y regresión múltiple; librería en `matg/regresion.py`
+- [ ] Cada lección con su ejemplo probado en CI (hecho para U2 a U8: ejemplo, traza, salida y pytest)
 - [ ] Terminar las TAREAS pendientes de la librería (ceros en la diagonal, convergencia...)
 
 **Fase 3 – Valor agregado (2 semanas)**

@@ -1,0 +1,8 @@
+titulo: Calibración de sensores
+area: Electrónica e instrumentación
+descripcion: >-
+  Muchos sensores (temperatura, presión, humedad) no responden en línea recta.
+  Se miden valores conocidos, se ajusta una curva de calibración (a menudo un
+  polinomio de grado 2 o 3) por mínimos cuadrados y el aparato usa esa curva
+  para corregir cada lectura.
+enlace: https://en.wikipedia.org/wiki/Calibration_curve
