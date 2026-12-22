@@ -1,0 +1,6 @@
+    2 rectángulos: área = 1.0000
+    4 rectángulos: área = 1.7500
+    8 rectángulos: área = 2.1875
+  100 rectángulos: área = 2.6268
+ 1000 rectángulos: área = 2.6627
+valor exacto: 8/3 = 2.6667

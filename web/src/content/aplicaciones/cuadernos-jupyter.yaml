@@ -1,0 +1,8 @@
+titulo: Cuadernos Jupyter
+area: Ciencia de datos e ingeniería
+descripcion: >-
+  Investigadores, ingenieros y analistas escriben Python en cuadernos que
+  mezclan código, gráficas y texto. Casi todo el cálculo científico en Python
+  (NumPy, SciPy, pandas, matplotlib) se usa así, y los programas de este curso
+  funcionan igual en un cuaderno.
+enlace: https://jupyter.org/

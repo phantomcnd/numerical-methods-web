@@ -1,0 +1,7 @@
+x = -3   f(x) =   5   arriba del eje
+x = -2   f(x) =   0   ¡sobre el eje: raíz!
+x = -1   f(x) =  -3   abajo del eje
+x =  0   f(x) =  -4   abajo del eje
+x =  1   f(x) =  -3   abajo del eje
+x =  2   f(x) =   0   ¡sobre el eje: raíz!
+x =  3   f(x) =   5   arriba del eje

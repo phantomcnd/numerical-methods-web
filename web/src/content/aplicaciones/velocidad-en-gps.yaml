@@ -1,0 +1,7 @@
+titulo: La velocidad que muestra el GPS
+area: Dispositivos móviles
+descripcion: >-
+  El celular conoce tu posición una vez por segundo. La velocidad que muestra
+  la app de mapas es la distancia entre dos posiciones seguidas dividida entre
+  el tiempo que pasó: una derivada aproximada con un paso de un segundo.
+enlace: https://en.wikipedia.org/wiki/Velocity

@@ -1,0 +1,2 @@
+entrada: 10.0  canchita: 5.0
+comprobación A·x: [25.0, 20.0] debe ser [25, 20]

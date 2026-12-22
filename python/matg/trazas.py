@@ -78,6 +78,13 @@ from matg.interpolacion import (
     trazador_cubico_natural,
     vandermonde,
 )
+from matg.nivelacion import (
+    cambios_de_signo,
+    diferencias,
+    pendiente_secante,
+    resolver_2x2,
+    suma_rectangulos,
+)
 from matg.raices import (
     biseccion_tabla,
     falsa_posicion_tabla,
@@ -112,6 +119,273 @@ def _muestrear(f, desde, hasta, puntos=121):
 def _ejes(xs, ys, margen=0.08):
     alto = max(ys) - min(ys)
     return {"x": [xs[0], xs[-1]], "y": [_r(min(ys) - margen * alto), _r(max(ys) + margen * alto)]}
+
+
+# --- Unidad 0: nivelación --------------------------------------------------------------
+
+
+def traza_u00_python_minimo():
+    notas = [14, 9, 17, 11, 8, 16]
+    pasos, suma, puntos = [], 0, []
+    for vuelta, nota in enumerate(notas, start=1):
+        suma += nota
+        puntos.append((vuelta, suma))
+        pasos.append(
+            {
+                "fila": [vuelta, nota, suma],
+                "explicacion": (
+                    f"Vuelta {vuelta} del for: x vale {nota}, así que suma = "
+                    f"{suma - nota} + {nota} = {suma}."
+                ),
+                "marcas": [
+                    {"tipo": "curva", "x": [p for p, _ in puntos], "y": [v for _, v in puntos]},
+                    *[_punto(p, v) for p, v in puntos[:-1]],
+                    _punto(vuelta, suma, str(suma)),
+                ],
+            }
+        )
+    pasos.append(
+        {
+            "fila": ["fin", "—", suma],
+            "explicacion": (
+                f"Se acabó la lista. return suma / len(numeros) = {suma} / {len(notas)} = "
+                f"{suma / len(notas)}."
+            ),
+            "marcas": [
+                {"tipo": "curva", "x": [p for p, _ in puntos], "y": [v for _, v in puntos]},
+                *[_punto(p, v) for p, v in puntos],
+            ],
+        }
+    )
+    return {
+        "titulo": "Un for que suma: la variable suma crece en cada vuelta",
+        "ejes": {"x": [0.5, 6.5], "y": [0, 85]},
+        "curvas": [],
+        "columnas": ["Vuelta", "x", "suma"],
+        "pasos": pasos,
+    }
+
+
+def _parabola():
+    xs, ys = _muestrear(lambda x: x * x, 0, 2)
+    return {"etiqueta": "y = x²", "x": xs, "y": ys, "estilo": "referencia"}
+
+
+def traza_u00_numpy_minimo():
+    pasos = []
+    for n in [3, 5, 9, 17, 33]:
+        xs = [2 * i / (n - 1) for i in range(n)]
+        ys = [x * x for x in xs]
+        pasos.append(
+            {
+                "fila": [n, _r(2 / (n - 1))],
+                "explicacion": (
+                    f"np.linspace(0, 2, {n}) da {n} puntos separados {2 / (n - 1):g}. "
+                    "y = x**2 los evalúa todos de una vez; al unirlos con rectas, con más puntos "
+                    "la gráfica se parece más a la curva real."
+                ),
+                "marcas": [
+                    {"tipo": "curva", "x": [_r(x) for x in xs], "y": [_r(y) for y in ys]},
+                    *[_punto(x, y) for x, y in zip(xs, ys, strict=True)],
+                ],
+            }
+        )
+    return {
+        "titulo": "np.linspace: más puntos, gráfica más suave",
+        "ejes": {"x": [-0.1, 2.1], "y": [-0.25, 4.3]},
+        "curvas": [_parabola()],
+        "columnas": ["Puntos", "Separación"],
+        "pasos": pasos,
+    }
+
+
+def traza_u00_funciones():
+    def f(x):
+        return x * x - 4
+
+    xs = list(range(-3, 4))
+    raices = {a for a, _ in cambios_de_signo(xs, [f(x) for x in xs])}
+    pasos, vistos = [], []
+    for x in xs:
+        y = f(x)
+        vistos.append((x, y))
+        base = f"({x})" if x < 0 else str(x)
+        if y == 0:
+            texto = f"f({x}) = {base}² − 4 = 0: el punto está SOBRE el eje x. ¡x = {x} es una raíz!"
+        else:
+            lugar = "arriba" if y > 0 else "abajo"
+            texto = f"f({x}) = {base}² − 4 = {y}: el punto queda {lugar} del eje x."
+        pasos.append(
+            {
+                "fila": [x, y, "raíz" if x in raices else ("+" if y > 0 else "−")],
+                "explicacion": texto,
+                "marcas": [
+                    *[_punto(a, b) for a, b in vistos[:-1]],
+                    _punto(x, y, f"({x}, {y})"),
+                ],
+            }
+        )
+    xm, ym = _muestrear(f, -3.2, 3.2)
+    return {
+        "titulo": "f(x) = x² − 4: una tabla de valores se convierte en puntos",
+        "ejes": {"x": [-3.5, 3.5], "y": [-5, 6.6]},
+        "curvas": [{"etiqueta": "f(x) completa", "x": xm, "y": ym, "estilo": "referencia"}],
+        "columnas": ["x", "f(x)", "Signo"],
+        "pasos": pasos,
+    }
+
+
+def traza_u00_derivada():
+    def f(x):
+        return x * x
+
+    pasos = []
+    for h in [1, 0.5, 0.25, 0.1, 0.01]:
+        m = pendiente_secante(f, 1, h)
+        pasos.append(
+            {
+                "fila": [h, _r(1 + h), _r(m)],
+                "explicacion": (
+                    f"h = {h}: la recta une (1, 1) con ({1 + h:g}, {f(1 + h):g}). Sube "
+                    f"{f(1 + h) - 1:g} al avanzar {h}: pendiente {m:g}. Cuanto más cerca el "
+                    "segundo punto, más se acerca a 2."
+                ),
+                "marcas": [
+                    {"tipo": "curva", "x": [0, 2.2], "y": [_r(1 - m), _r(1 + 1.2 * m)]},
+                    _punto(1, 1),
+                    _punto(1 + h, f(1 + h), "x + h" if h >= 0.25 else None),
+                ],
+            }
+        )
+    pasos.append(
+        {
+            "fila": ["→ 0", 1, 2],
+            "explicacion": (
+                "Cuando h se acerca a 0, la recta solo toca la curva en x = 1: es la tangente. "
+                "Su pendiente, 2, es la derivada de x² en x = 1."
+            ),
+            "marcas": [
+                {"tipo": "curva", "x": [0, 2.2], "y": [-1, 3.4]},
+                _punto(1, 1, "pendiente 2"),
+            ],
+        }
+    )
+    xm, ym = _muestrear(f, -0.2, 2.2)
+    return {
+        "titulo": "Derivada: la pendiente de rectas cada vez más cortas",
+        "ejes": {"x": [-0.2, 2.2], "y": [-2.3, 5]},
+        "curvas": [{"etiqueta": "y = x²", "x": xm, "y": ym, "estilo": "referencia"}],
+        "columnas": ["h", "x + h", "Pendiente"],
+        "pasos": pasos,
+    }
+
+
+def _escalera(f, a, b, n):
+    ancho = (b - a) / n
+    xs, ys = [a], [0.0]
+    for i in range(n):
+        izq, der = a + i * ancho, a + (i + 1) * ancho
+        alto = f(izq)
+        xs += [izq, der, der]
+        ys += [alto, alto, 0.0]
+    return {"tipo": "curva", "x": [_r(x) for x in xs], "y": [_r(y) for y in ys]}
+
+
+def traza_u00_integral():
+    def f(x):
+        return x * x
+
+    pasos = []
+    for n in [2, 4, 8, 16, 32]:
+        area = suma_rectangulos(f, 0, 2, n)
+        pasos.append(
+            {
+                "fila": [n, _r(2 / n), _r(area), _r(8 / 3 - area)],
+                "explicacion": (
+                    f"{n} rectángulos de ancho {2 / n:g}, con la altura de f en su borde "
+                    f"izquierdo: área {area:.4f}. Falta {8 / 3 - area:.4f} para llegar a 8/3."
+                ),
+                "marcas": [_escalera(f, 0, 2, n)],
+            }
+        )
+    return {
+        "titulo": "Integral: el área bajo la curva, con rectángulos cada vez más finos",
+        "ejes": {"x": [-0.1, 2.1], "y": [-0.25, 4.3]},
+        "curvas": [_parabola()],
+        "columnas": ["Rectángulos", "Ancho", "Área", "Lo que falta"],
+        "pasos": pasos,
+    }
+
+
+def traza_u00_matrices():
+    A, b = [[2, 1], [1, 2]], [25, 20]
+    x, y = resolver_2x2(A, b)
+    recta1 = {"tipo": "curva", "x": [0.5, 12.5], "y": [24, 0]}
+    recta2 = {"tipo": "curva", "x": [0, 20], "y": [10, 0]}
+    pasos = [
+        {
+            "fila": ["fila 1", "2  1", 25],
+            "explicacion": (
+                "Fila 1 de la matriz: 2 entradas + 1 canchita = 25. Todos los puntos de esta "
+                "recta cumplen esa ecuación."
+            ),
+            "marcas": [recta1],
+        },
+        {
+            "fila": ["fila 2", "1  2", 20],
+            "explicacion": (
+                "Fila 2: 1 entrada + 2 canchitas = 20. Es otra recta, con otra inclinación."
+            ),
+            "marcas": [recta1, recta2],
+        },
+        {
+            "fila": ["solución", f"{x:g}  {y:g}", "—"],
+            "explicacion": (
+                f"Las dos rectas se cruzan en ({x:g}, {y:g}): el único punto que cumple las dos "
+                f"ecuaciones. Entrada {x:g} soles, canchita {y:g} soles."
+            ),
+            "marcas": [recta1, recta2, _punto(x, y, f"({x:g}, {y:g})")],
+        },
+    ]
+    return {
+        "titulo": "Un sistema de 2 ecuaciones: dos rectas que se cruzan",
+        "ejes": {"x": [-0.5, 20.5], "y": [-0.5, 26]},
+        "curvas": [],
+        "columnas": ["Ecuación", "Coeficientes", "Resultado"],
+        "pasos": pasos,
+    }
+
+
+def traza_u00_notacion():
+    t = [18, 21, 19, 24, 22]
+    delta = diferencias(t)
+    pasos = []
+    base = [_punto(i, v) for i, v in enumerate(t)]
+    for i, d in enumerate(delta):
+        pasos.append(
+            {
+                "fila": [i, t[i], t[i + 1], d, abs(d)],
+                "explicacion": (
+                    f"Δx_{i} = x_{i + 1} − x_{i} = {t[i + 1]} − {t[i]} = {d}. "
+                    + ("Subió" if d > 0 else "Bajó")
+                    + f" {abs(d)} grados: |Δx_{i}| = {abs(d)} es el tamaño del cambio, sin signo."
+                ),
+                "marcas": [
+                    {"tipo": "curva", "x": [i, i + 1, i + 1], "y": [t[i], t[i], t[i + 1]]},
+                    *base,
+                    _punto(i + 1, t[i + 1], f"Δ = {d:+d}"),
+                ],
+            }
+        )
+    return {
+        "titulo": "Subíndices y Δ: temperaturas x_0 … x_4 y sus cambios",
+        "ejes": {"x": [-0.4, 4.6], "y": [16, 26]},
+        "curvas": [
+            {"etiqueta": "temperaturas", "x": list(range(5)), "y": t, "estilo": "referencia"}
+        ],
+        "columnas": ["i", "x_i", "x_(i+1)", "Δx_i", "|Δx_i|"],
+        "pasos": pasos,
+    }
 
 
 # --- Unidad 1: error, punto flotante y Taylor ------------------------------------------
@@ -1895,6 +2169,13 @@ def traza_u08_regresion_multiple():
 
 # Nombre de la traza (igual al archivo de python/examples sin .py) -> función que la genera.
 TRAZAS = {
+    "u00_python_minimo": traza_u00_python_minimo,
+    "u00_numpy_minimo": traza_u00_numpy_minimo,
+    "u00_funciones": traza_u00_funciones,
+    "u00_derivada": traza_u00_derivada,
+    "u00_integral": traza_u00_integral,
+    "u00_matrices": traza_u00_matrices,
+    "u00_notacion": traza_u00_notacion,
     "u01_error": traza_u01_error,
     "u01_punto_flotante": traza_u01_punto_flotante,
     "u01_tipos_de_error": traza_u01_tipos_de_error,

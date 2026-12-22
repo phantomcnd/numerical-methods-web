@@ -1,0 +1,8 @@
+titulo: Fórmulas de hojas de cálculo
+area: Ofimática
+descripcion: >-
+  En Excel o Google Sheets, =SUMA(A1:A10) es una sumatoria Σ, =ABS(B2) es un
+  valor absoluto y =A2-A1 arrastrado hacia abajo calcula todas las diferencias
+  Δ de una columna. La notación matemática y las hojas de cálculo dicen lo
+  mismo con otros símbolos.
+enlace: https://support.google.com/docs/table/25273

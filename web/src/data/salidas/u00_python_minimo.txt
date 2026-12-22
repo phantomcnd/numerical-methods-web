@@ -1,0 +1,3 @@
+promedio: 12.5
+aprobados: 4 de 6
+años para duplicar al 10 %: 8

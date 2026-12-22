@@ -1,0 +1,5 @@
+h = 1      pendiente = 3.0000
+h = 0.5    pendiente = 2.5000
+h = 0.1    pendiente = 2.1000
+h = 0.01   pendiente = 2.0100
+h = 0.001  pendiente = 2.0010

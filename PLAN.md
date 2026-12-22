@@ -102,7 +102,7 @@ referencias: ["Burden 2.1 p36", "Chapra 5.2 p124"]
 - [x] `LessonTabs`: descartado; el índice lateral de Starlight ya permite saltar entre secciones
 
 **Fase 2 – Migración por unidades (4–6 semanas)**
-- [ ] U2 Raíces → U3 Sistemas → U4 Interpolación → U5 Integración → U6 EDO → U7 EDP → U8 Regresión → U1 Intro
+- [x] U2 Raíces → U3 Sistemas → U4 Interpolación → U5 Integración → U6 EDO → U7 EDP → U8 Regresión → U1 Intro → U0 Nivelación
 - [x] **U2 Raíces completa (2026-12-21)**: bisección, falsa posición, punto fijo, Newton-Raphson y secante,
       todas sobre $x^3 + 4x^2 - 10$ para poder compararlas (10, 6, 4, 4 y 5 iteraciones con tolerancia 0.001)
 - [x] **U3 Sistemas completa (2026-12-21)**: Gauss, Gauss-Jordan, LU, número de condición, Jacobi y
@@ -122,7 +122,10 @@ referencias: ["Burden 2.1 p36", "Chapra 5.2 p124"]
 - [x] **U1 Error y Taylor completa (2026-12-21)**: error absoluto, relativo y aproximado (criterio de
       parada), punto flotante, redondeo contra truncamiento y polinomio de Taylor; librería en
       `matg/errores.py`
-- [ ] Cada lección con su ejemplo probado en CI (hecho para U1 a U8: ejemplo, traza, salida y pytest)
+- [x] **U0 Nivelación completa (2026-12-21)**: Python mínimo, NumPy mínimo, funciones y gráficas,
+      derivada e integral intuitivas, matrices intuitivas y notación matemática; librería en
+      `matg/nivelacion.py`. El editor ya no mezcla los avisos de descarga de paquetes con la salida
+- [x] Cada lección con su ejemplo probado en CI (hecho para U0 a U8: ejemplo, traza, salida y pytest)
 - [ ] Terminar las TAREAS pendientes de la librería (ceros en la diagonal, convergencia...)
 
 **Fase 3 – Valor agregado (2 semanas)**

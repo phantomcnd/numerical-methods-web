@@ -6,7 +6,10 @@ const URL_PYODIDE = `https://cdn.jsdelivr.net/pyodide/v${VERSION_PYODIDE}/full/`
 type Pyodide = {
 	setStdout(o: { batched: (s: string) => void }): void;
 	setStderr(o: { batched: (s: string) => void }): void;
-	loadPackagesFromImports(codigo: string): Promise<void>;
+	loadPackagesFromImports(
+		codigo: string,
+		opciones?: { messageCallback?: (m: string) => void; errorCallback?: (m: string) => void },
+	): Promise<void>;
 	runPythonAsync(codigo: string, opciones?: { globals?: unknown }): Promise<unknown>;
 	globals: { get(nombre: string): () => unknown };
 };
@@ -37,7 +40,11 @@ addEventListener('message', async (e: MessageEvent<{ codigo?: string; precargar?
 		});
 		const py = await pyodide;
 		if (e.data.precargar || !e.data.codigo) return;
-		await py.loadPackagesFromImports(e.data.codigo);
+		// Los avisos de descarga ("Loading numpy") no deben mezclarse con lo que imprime el programa.
+		await py.loadPackagesFromImports(e.data.codigo, {
+			messageCallback: () => {},
+			errorCallback: (texto) => postMessage({ tipo: 'salida', texto }),
+		});
 		// Cada ejecución empieza con variables limpias.
 		await py.runPythonAsync(e.data.codigo, { globals: py.globals.get('dict')() });
 		postMessage({ tipo: 'fin' });
