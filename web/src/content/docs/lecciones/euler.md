@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: xq8OOYGniis
+    titulo: "Ejemplo del método de Euler para resolver un PVI de EDO's de orden 1 | | UPV"
+    canal: "Universitat Politècnica de València - UPV"
 ---
 
 ## 1. El problema

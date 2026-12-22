@@ -10,6 +10,16 @@ import { leerSitio, construirSidebar } from './src/lib/contenido.mjs';
 import remarkTablasKeystatic from './src/lib/remark-tablas-keystatic.mjs';
 import remarkLeccion from './src/lib/remark-leccion.mjs';
 import remarkSecciones from './src/lib/remark-secciones.mjs';
+import remarkColoresFormula from './src/lib/remark-colores-formula.mjs';
+import remarkTablasLectura from './src/lib/remark-tablas-lectura.mjs';
+
+// KaTeX solo acepta \htmlClass para los colores de términos (mn-t1 … mn-t4) que pone
+// remark-colores-formula. Cualquier otro uso se ignora.
+/** @type {import('katex').KatexOptions} */
+const opcionesKatex = {
+	trust: (/** @type {any} */ ctx) => ctx.command === '\\htmlClass' && /^mn-t[1-4]$/.test(ctx.class),
+	strict: (/** @type {string} */ codigo) => (codigo === 'htmlExtension' ? 'ignore' : 'warn'),
+};
 
 // El panel de edición (Keystatic) solo existe mientras se trabaja en local con `npm run dev`.
 // El sitio publicado es 100 % estático.
@@ -22,7 +32,10 @@ export default defineConfig({
 	base: '/numerical-methods-web',
 	// Fórmulas: $...$ en línea y $$...$$ en bloque, dibujadas con KaTeX al compilar.
 	markdown: {
-		processor: unified({ remarkPlugins: [remarkTablasKeystatic, remarkMath, remarkLeccion, remarkSecciones], rehypePlugins: [rehypeKatex] }),
+		processor: unified({
+			remarkPlugins: [remarkTablasKeystatic, remarkMath, remarkColoresFormula, remarkTablasLectura, remarkLeccion, remarkSecciones],
+			rehypePlugins: [[rehypeKatex, opcionesKatex]],
+		}),
 	},
 	integrations: [
 		starlight({

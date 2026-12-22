@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: k0tw-J3ffxE
+    titulo: "👍EJERCICIO RESUELTO 👍ECUACIÓN DE LAPLACE 🙀DIFERENCIAS FINITAS"
+    canal: "CODIGOS METODOS NUMERICOS"
 ---
 
 ## 1. El problema

@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: T8ibA7EKcv0
+    titulo: "8.3.3. Ejemplo del Método de Gauss-Seidel para la Ecuación de Laplace"
+    canal: "Alfa Teorema"
 ---
 
 ## 1. El problema

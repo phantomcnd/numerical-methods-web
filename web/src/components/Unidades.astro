@@ -1,7 +1,18 @@
 ---
-// Portada: una "estación" por unidad, con sus lecciones publicadas.
+// Portada: una "estación" por unidad, con sus lecciones publicadas (cada una con su miniatura).
+// La tarjeta no es un enlace: cada miniatura lo es. Así no hay dos paradas de Tab al mismo destino.
 // Se genera desde el contenido: al publicar una lección (desmarcar «Borrador»), aparece sola.
 import { getCollection } from 'astro:content';
+import { miniatura } from '../lib/miniatura.mjs';
+import { icono } from '../lib/iconos.mjs';
+
+// Trazas de los gráficos paso a paso: de ellas sale la miniatura de cada lección.
+const trazas = import.meta.glob<{ default: Parameters<typeof miniatura>[0] }>('../data/trazas/*.json', { eager: true });
+const dibujo = (codigo?: string | null) => {
+	if (!codigo) return null;
+	const traza = trazas[`../data/trazas/${codigo.replace(/\.py$/, '')}.json`];
+	return traza ? miniatura(traza.default) : null;
+};
 
 const unidades = (await getCollection('unidades')).sort((a, b) => a.data.orden - b.data.orden);
 const lecciones = (await getCollection('docs', (e) => Boolean(e.data.unidad) && !e.data.borrador)).sort(
@@ -21,38 +32,49 @@ const tarjetas = unidades.map((u) => ({
 	id: u.id,
 	...partes(u.data.titulo),
 	descripcion: u.data.descripcion,
+	icono: u.data.icono,
+	tono: u.data.tono,
 	lecciones: lecciones.filter((l) => l.data.unidad?.id === u.id),
 }));
 const cantidad = (n: number) => (n === 1 ? '1 lección' : `${n} lecciones`);
+const conLecciones = tarjetas.filter((t) => t.lecciones.length > 0).length;
+const proximas = tarjetas.length - conLecciones;
+// Frase de entrada calculada desde el contenido: nunca queda desactualizada.
+const resumen = [
+	`${tarjetas.length} unidades y ${cantidad(lecciones.length)}.`,
+	'Si empiezas de cero, sigue el orden; si no, ve directo a la que necesites.',
+	proximas > 0 ? `${proximas === 1 ? 'Una unidad está' : `${proximas} unidades están`} en preparación.` : '',
+].join(' ').trim();
 ---
+
+<p class="metro__resumen">{resumen}</p>
 
 <ol class="metro" role="list">
 	{
 		tarjetas.map((t) => {
 			const disponible = t.lecciones.length > 0;
 			return (
-				<li class="metro__parada" data-estado={disponible ? 'disponible' : 'proxima'}>
+				<li class="metro__parada" data-estado={disponible ? 'disponible' : 'proxima'} data-tono={t.tono}>
 					<article class="tarjeta">
 						<header class="tarjeta__cabecera">
+							<Fragment set:html={icono(t.icono, 'ico--caja')} />
 							{t.numero && <p class="tarjeta__num">Unidad {t.numero}</p>}
-							<h3 class="tarjeta__titulo">
-								{disponible ? (
-									<a class="card-link" href={enlace(t.lecciones[0]!.id)}>
-										{t.nombre}
-									</a>
-								) : (
-									t.nombre
-								)}
-							</h3>
+							<h3 class="tarjeta__titulo">{t.nombre}</h3>
 						</header>
 						{t.descripcion && <p class="tarjeta__desc">{t.descripcion}</p>}
 						{disponible && (
-							<ul class="tarjeta__lecciones" aria-label={`Lecciones de ${t.nombre}`}>
-								{t.lecciones.map((l) => (
-									<li>
-										<a href={enlace(l.id)}>{l.data.title}</a>
-									</li>
-								))}
+							<ul class="tarjeta__lecciones" role="list" aria-label={`Lecciones de ${t.nombre}`}>
+								{t.lecciones.map((l) => {
+									const svg = dibujo(l.data.codigo);
+									return (
+										<li>
+											<a class="leccion-mini" href={enlace(l.id)}>
+												{svg && <span class="leccion-mini__dibujo" set:html={svg} />}
+												<span class="leccion-mini__titulo">{l.data.title}</span>
+											</a>
+										</li>
+									);
+								})}
 							</ul>
 						)}
 						<p class="tarjeta__estado">{disponible ? cantidad(t.lecciones.length) : 'Próximamente'}</p>

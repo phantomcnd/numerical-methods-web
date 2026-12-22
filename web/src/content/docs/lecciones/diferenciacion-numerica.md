@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: dKTFuD7j9xM
+    titulo: "Diferencias Finitas (Diferenciación Numérica)"
+    canal: "Alex X. Jerves"
 ---
 
 ## 1. El problema

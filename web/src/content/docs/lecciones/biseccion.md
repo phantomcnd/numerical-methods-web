@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: JWh0Wqg6JEg
+    titulo: "Método de la Bisección ejemplo 1"
+    canal: "Matemáticas Piña (Profe Piña)"
 ---
 
 ## 1. El problema

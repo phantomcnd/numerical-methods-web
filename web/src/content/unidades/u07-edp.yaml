@@ -1,3 +1,5 @@
 titulo: "Unidad 7 · Ecuaciones diferenciales parciales"
 orden: 7
 descripcion: "Simular calor, ondas y difusión en el espacio."
+icono: "thermometer"
+tono: "coral"

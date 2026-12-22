@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: VrHQg-XbAh8
+    titulo: "Método de Runge-Kutta de cuarto orden"
+    canal: "+Control"
 ---
 
 ## 1. El problema

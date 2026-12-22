@@ -12,6 +12,13 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: 2Tkoo2Y0Ifs
+    titulo: "Sistemas Lineales. Matrices y normas (parte 1)"
+    canal: "María Alicia Piñeiro"
+  - id: sVT_kySQY_g
+    titulo: "Sistemas Lineales: Condición de la matriz"
+    canal: "María Alicia Piñeiro"
 ---
 
 ## 1. El problema

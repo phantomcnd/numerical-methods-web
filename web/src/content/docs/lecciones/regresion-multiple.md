@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: 71LvCWew2cA
+    titulo: "Ejemplo regresión lineal múltiple en Excel | Regresión lineal múltiple ejercicios resueltos"
+    canal: "Tarefa"
 ---
 
 ## 1. El problema

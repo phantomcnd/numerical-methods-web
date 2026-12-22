@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: eBRVTrp3cJI
+    titulo: "Método de Gauss-Seidel (ejemplo 1)"
+    canal: "Matemáticas Piña (Profe Piña)"
 ---
 
 ## 1. El problema

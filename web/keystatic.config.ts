@@ -64,6 +64,18 @@ export default config({
 					fields.relationship({ label: 'Referencia', collection: 'referencias' }),
 					{ label: 'Referencias bibliográficas', itemLabel: (p) => p.value ?? 'Elegir' },
 				),
+				videos: fields.array(
+					fields.object({
+						id: fields.text({
+							label: 'Id del video de YouTube',
+							description: 'Las 11 letras después de "v=" en la dirección (ej.: 9po1Lt0_4lw). Guarda también su miniatura en public/videos/<id>.webp.',
+							validation: { isRequired: true, length: { min: 11, max: 11 } },
+						}),
+						titulo: fields.text({ label: 'Título (copiado de YouTube)', validation: { isRequired: true } }),
+						canal: fields.text({ label: 'Canal (copiado de YouTube)', validation: { isRequired: true } }),
+					}),
+					{ label: 'Videos recomendados (sección 12)', itemLabel: (p) => p.fields.titulo.value || 'Video' },
+				),
 				contenido: fields.markdoc({
 					extension: 'md',
 					label: 'Contenido de la lección',
@@ -82,6 +94,27 @@ export default config({
 				titulo: fields.slug({ name: { label: 'Título' }, slug: { label: 'Identificador', description: 'Ej.: u02-raices' } }),
 				orden: fields.integer({ label: 'Orden en el menú', validation: { isRequired: true } }),
 				descripcion: fields.text({ label: 'Descripción', multiline: true }),
+				icono: fields.text({
+					label: 'Ícono',
+					description: 'Nombre de un ícono de https://phosphoricons.com (ej.: crosshair, chart-bar). Aparece en la portada y en la cabecera de sus lecciones.',
+					defaultValue: 'book-open-text',
+				}),
+				tono: fields.select({
+					label: 'Color de la unidad',
+					description: 'Colorea la tarjeta de la portada y las lecciones de la unidad. Cada tono tiene buen contraste en modo claro y oscuro.',
+					options: [
+						{ label: 'Azul', value: 'azul' },
+						{ label: 'Violeta', value: 'violeta' },
+						{ label: 'Naranja', value: 'naranja' },
+						{ label: 'Verde', value: 'verde' },
+						{ label: 'Magenta', value: 'magenta' },
+						{ label: 'Lima', value: 'lima' },
+						{ label: 'Cian', value: 'cian' },
+						{ label: 'Coral', value: 'coral' },
+						{ label: 'Índigo', value: 'indigo' },
+					],
+					defaultValue: 'azul',
+				}),
 			},
 		}),
 

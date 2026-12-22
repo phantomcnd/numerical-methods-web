@@ -12,6 +12,10 @@ aplicaciones:
   - medidores-de-energia
 referencias:
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: LB7hCjiHm7k
+    titulo: "Sumatoria - Notación Sigma | Aplicando propiedades Ejemplo 1"
+    canal: "Matemáticas profe Alex"
 ---
 
 ## 1. El problema

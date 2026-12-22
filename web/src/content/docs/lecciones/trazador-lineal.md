@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: ZhlwSE9e05k
+    titulo: "Trazadores Lineales"
+    canal: "Octavio Luna Matemáticas"
 ---
 
 ## 1. El problema

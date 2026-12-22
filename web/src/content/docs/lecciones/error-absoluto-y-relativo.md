@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: vUnPUFNq2ME
+    titulo: "Curso de Métodos Numéricos - Error Absoluto, Relativo y Porcentual"
+    canal: "Andrés Mauricio Barragán Sarmiento"
 ---
 
 ## 1. El problema

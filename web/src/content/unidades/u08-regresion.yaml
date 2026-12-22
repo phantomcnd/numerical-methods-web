@@ -1,3 +1,5 @@
 titulo: "Unidad 8 · Regresión"
 orden: 8
 descripcion: "Encontrar la tendencia en datos con ruido."
+icono: "chart-scatter"
+tono: "indigo"

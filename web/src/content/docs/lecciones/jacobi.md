@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: iZbcwzT52t8
+    titulo: "Métodos Numéricos | Métodos de solución de sistemas de ecuaciones | Método de Jacobi 1"
+    canal: "AP Ingeniería"
 ---
 
 ## 1. El problema

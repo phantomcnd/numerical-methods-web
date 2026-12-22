@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: 1XZYpYAe2IM
+    titulo: "Método de Taylor de segundo orden. Métodos Numéricos"
+    canal: "Gustavo HCorona"
 ---
 
 ## 1. El problema

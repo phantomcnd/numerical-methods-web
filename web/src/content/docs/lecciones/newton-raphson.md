@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: 9po1Lt0_4lw
+    titulo: "Método Newton-Raphson | Ejemplo"
+    canal: "Matemáticas con Carito"
 ---
 
 ## 1. El problema

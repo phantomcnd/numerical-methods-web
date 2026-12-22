@@ -12,6 +12,10 @@ aplicaciones:
   - busqueda-binaria
 referencias:
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: -PwJPVZkipg
+    titulo: "¿Qué es una función? GRAFICAR UNA FUNCIÓN LINEAL"
+    canal: "TICMAS Educación"
 ---
 
 ## 1. El problema

@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: XgELn0iAHko
+    titulo: "Método de Runge Kutta de segundo orden (Euler modificado)"
+    canal: "+Control"
 ---
 
 ## 1. El problema

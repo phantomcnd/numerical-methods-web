@@ -12,6 +12,10 @@ aplicaciones:
   - fisica-por-fotograma
 referencias:
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: xAdSyK7xgAg
+    titulo: "01.Introducción al Cálculo Integral. ¿Qué es una Integral Definida? ¿Qué es una Integral Indefinida?"
+    canal: "CienciAlegarte"
 ---
 
 ## 1. El problema

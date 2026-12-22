@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: 28_E5nYvEJk
+    titulo: "Cuadratura de Gauss"
+    canal: "Victoria Chávez"
 ---
 
 ## 1. El problema

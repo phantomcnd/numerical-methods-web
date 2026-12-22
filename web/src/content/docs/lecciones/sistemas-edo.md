@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: ZITyAj-vjZo
+    titulo: "Sistemas de ecuaciones diferenciales ordinarias"
+    canal: "luja13"
 ---
 
 ## 1. El problema

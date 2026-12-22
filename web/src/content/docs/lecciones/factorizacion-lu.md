@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: 5r-XrrdA0sg
+    titulo: "Método de factorización LU | Nivel Universidad ✅"
+    canal: "andmaths"
 ---
 
 ## 1. El problema

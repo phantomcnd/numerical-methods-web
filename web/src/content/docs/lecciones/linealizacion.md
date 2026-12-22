@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: nzKjc8-EqpI
+    titulo: "Regresión polinomial, exponencial y potencial"
+    canal: "Blanca Guillen"
 ---
 
 ## 1. El problema

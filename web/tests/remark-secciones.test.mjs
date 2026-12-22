@@ -35,23 +35,28 @@ test('el número queda en el título para el índice, pero oculto a la vista', (
 	assert.equal(titulo.children[0].children[0].value, '1. ');
 	assert.equal(titulo.children[1].value, 'El problema');
 	const estacion = seccion.children.find((n) => clases(n).includes('seccion__estacion'));
-	assert.equal(estacion.children[0].value, '01');
+	assert.match(estacion.children[0].value, /^<svg aria-hidden="true"/);
 	assert.equal(props(estacion).ariaHidden, 'true');
 });
 
 test('anuncia la fase en su primer apartado', () => {
 	const hijos = procesar(md).children;
 	const fase = (n) => hijos.find((s) => props(s).dataSeccion === n).children.find((c) => clases(c).includes('seccion__fase'));
-	assert.equal(fase('1').children[0].value, 'Entender');
-	assert.equal(fase('9').children[0].value, 'Ir más allá');
-	assert.equal(fase('2'), undefined);
+	const textos = (n) => fase(n).children.map((c) => c.value ?? c.children[0].value);
+	assert.deepEqual(textos('1'), ['01', 'Entender']);
+	assert.deepEqual(textos('9'), ['09', 'Ir más allá']);
+	// Sin fase: solo el número, oculto a los lectores de pantalla (el título ya lo dice)
+	assert.deepEqual(textos('2'), ['02']);
+	assert.equal(props(fase('2')).ariaHidden, 'true');
+	assert.equal(props(fase('1')).ariaHidden, undefined);
 });
 
-test('idea, falla y resumen van en su ficha; «Cuidado» lleva ícono y texto', () => {
+test('idea, analogía, falla y resumen van en su ficha, con etiqueta de ícono y texto', () => {
 	const hijos = procesar(md).children;
 	const ficha = (n) => hijos.find((s) => props(s).dataSeccion === n).children.find((c) => clases(c).includes('destacado'));
 	assert.deepEqual(clases(ficha('2')), ['destacado', 'destacado--idea']);
-	assert.equal(ficha('2').children[0].type, 'paragraph');
+	assert.match(ficha('2').children[0].value, /<svg[^>]*aria-hidden="true".*La idea/);
+	assert.equal(ficha('2').children[1].type, 'paragraph');
 	assert.match(ficha('9').children[0].value, /<svg[^>]*aria-hidden="true".*Cuidado/);
 	assert.match(ficha('12').children[0].value, /Ficha de repaso/);
 	assert.equal(ficha('1'), undefined);

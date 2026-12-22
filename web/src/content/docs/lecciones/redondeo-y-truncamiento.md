@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: N9uz37-zdak
+    titulo: "Curso de Métodos Numéricos - Truncamiento y Redondeo"
+    canal: "Andrés Mauricio Barragán Sarmiento"
 ---
 
 ## 1. El problema

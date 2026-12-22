@@ -1,0 +1,48 @@
+---
+// "Por dónde empezar": tres entradas según lo que ya sabe quien llega.
+import { icono } from '../lib/iconos.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const caminos = [
+	{
+		icono: 'stairs',
+		tono: 'azul',
+		pregunta: '¿Nunca programaste o no recuerdas cálculo?',
+		texto: 'Empieza por la Unidad 0 · Nivelación: Python, funciones, derivadas e integrales desde cero.',
+		enlace: `${base}/lecciones/python-minimo/`,
+		accion: 'Ir a la Unidad 0',
+	},
+	{
+		icono: 'lightning',
+		tono: 'naranja',
+		pregunta: '¿Ya sabes lo básico?',
+		texto: 'Ve directo a la unidad que necesites: cada lección se entiende sola.',
+		enlace: '#unidades',
+		accion: 'Ver las unidades',
+	},
+	{
+		icono: 'eye',
+		tono: 'magenta',
+		pregunta: '¿Quieres ver cómo es una lección?',
+		texto: 'El método de la bisección muestra el recorrido completo, con gráfico, código y videos.',
+		enlace: `${base}/lecciones/biseccion/`,
+		accion: 'Abrir la bisección',
+	},
+];
+---
+
+<ul class="caminos" role="list">
+	{
+		caminos.map((c) => (
+			<li class="camino" data-tono={c.tono}>
+				<Fragment set:html={icono(c.icono, 'ico--caja')} />
+				<p class="camino__pregunta">{c.pregunta}</p>
+				<p class="camino__texto">{c.texto}</p>
+				<a class="camino__enlace" href={c.enlace}>
+					{c.accion}
+					<Fragment set:html={icono('arrow-right')} />
+				</a>
+			</li>
+		))
+	}
+</ul>

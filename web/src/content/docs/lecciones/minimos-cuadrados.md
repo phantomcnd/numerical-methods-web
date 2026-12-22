@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: k964_uNn3l0
+    titulo: "Regresión Lineal y Mínimos Cuadrados Ordinarios | DotCSV"
+    canal: "Dot CSV"
 ---
 
 ## 1. El problema

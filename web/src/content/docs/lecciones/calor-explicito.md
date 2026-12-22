@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: 88eKHts-TWc
+    titulo: "01-Diferencias Finitas. Ecuación de Calor unidimensional. Método Explicito. v1."
+    canal: "MateyMatematicas"
 ---
 
 ## 1. El problema

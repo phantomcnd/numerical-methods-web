@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: qjdwsFmUIcU
+    titulo: "Diferencias Divididas (Polinomio de Interpolación de Newton) EJEMPLO 1"
+    canal: "Más práctica Menos Teoría"
 ---
 
 ## 1. El problema

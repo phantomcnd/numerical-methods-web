@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: GIL8s4uhrYo
+    titulo: "Matemáticas Especiales. Clase 2.1: Ecuación de onda de una cuerda en vibración."
+    canal: "Facultad de Ciencias UNAL Medellín"
 ---
 
 ## 1. El problema

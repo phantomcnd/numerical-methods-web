@@ -12,6 +12,10 @@ aplicaciones:
   - verificar-gradientes
 referencias:
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: FVw3Az3QVbs
+    titulo: "Derivada: Interpretación Geométrica y Definición"
+    canal: "Angeles Dejarano"
 ---
 
 ## 1. El problema

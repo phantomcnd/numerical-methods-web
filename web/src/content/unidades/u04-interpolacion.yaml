@@ -1,3 +1,5 @@
 titulo: "Unidad 4 · Interpolación"
 orden: 4
 descripcion: "Construir una curva que pase por puntos conocidos."
+icono: "bezier-curve"
+tono: "magenta"

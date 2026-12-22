@@ -12,6 +12,10 @@ aplicaciones:
   - graficos-3d
 referencias:
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: 9H1JbSbM3NM
+    titulo: "Introducción a NumPy: ¿Qué son los Arrays y Cómo Crearlos en Python?"
+    canal: "Josue Tapia"
 ---
 
 ## 1. El problema

@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: E8XmJtKITO8
+    titulo: "Integrales Dobles. Parte 1"
+    canal: "Academatica"
 ---
 
 ## 1. El problema

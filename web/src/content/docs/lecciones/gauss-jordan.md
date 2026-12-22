@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: lrh5MKNZihQ
+    titulo: "Matriz inversa método Gauss Jordan | Ejemplo 1"
+    canal: "Matemáticas profe Alex"
 ---
 
 ## 1. El problema

@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: h5afleBtPAQ
+    titulo: "Polinomio de Taylor, ejemplo resuelto"
+    canal: "Pablo Borsoi - Mate Tutoriales"
 ---
 
 ## 1. El problema

@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: 6ycBGPlX5sI
+    titulo: "Regla del Trapecio. Integración Numérica"
+    canal: "Matemáticas con Carito"
 ---
 
 ## 1. El problema
@@ -60,8 +64,10 @@ El valor exacto es $7.6394$: el error es de $0.175$ kWh, un 2.3 %. La curva tien
 ## 6. La fórmula
 
 $$
-\int_a^b f(x)\,dx \approx h\left[\frac{f_0}{2} + f_1 + f_2 + \dots + f_{n-1} + \frac{f_n}{2}\right],
-\qquad h = \frac{b - a}{n}
+\begin{gathered}
+\int_a^b f(x)\,dx \approx h\left[\frac{f_0}{2} + f_1 + f_2 + \dots + f_{n-1} + \frac{f_n}{2}\right] \\
+h = \frac{b - a}{n}
+\end{gathered}
 $$
 
 - $\int_a^b f(x)\,dx$: la **integral**, el área bajo $f$ entre $a$ y $b$ (contando como negativa el área bajo el eje).

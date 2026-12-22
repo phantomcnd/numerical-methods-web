@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: Ki-LK5vuDyg
+    titulo: "Método De Punto Fijo - Métodos Numéricos [Ejemplo]"
+    canal: "Fisica Ciencia"
 ---
 
 ## 1. El problema

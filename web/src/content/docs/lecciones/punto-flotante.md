@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: jaOH5tBESUo
+    titulo: "Explicación de números en punto flotante IEEE 754 (32 bits)"
+    canal: "Bencho"
 ---
 
 ## 1. El problema

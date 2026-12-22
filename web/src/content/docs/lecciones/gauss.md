@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: b-CHb_pukHQ
+    titulo: "Eliminación Gaussiana (Sistema de 3x3)"
+    canal: "Matemáticas con el Profe Casitas"
 ---
 
 ## 1. El problema

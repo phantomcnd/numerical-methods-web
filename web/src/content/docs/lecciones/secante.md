@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: QrdTCoE3LAA
+    titulo: "RE04: Ejemplo del método de la secante"
+    canal: "Rebeca Solis Ortega"
 ---
 
 ## 1. El problema

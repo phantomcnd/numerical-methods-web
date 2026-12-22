@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: oJvfW-f49Zc
+    titulo: "Regla de Simpson 3/8"
+    canal: "MatematicAlpha USB"
 ---
 
 ## 1. El problema

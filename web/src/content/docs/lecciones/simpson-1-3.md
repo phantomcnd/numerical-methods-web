@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: t1v9z0DB8mA
+    titulo: "INTEGRACIÓN NUMÉRICA - Regla de simpson 1/3 - Ejemplo 01"
+    canal: "Profesor Manuel García"
 ---
 
 ## 1. El problema
@@ -65,7 +69,10 @@ Error: $7.6427 - 7.6394 = 0.0033$. Con los **mismos** puntos que el trapecio, el
 ## 6. La fórmula
 
 $$
-\int_a^b f(x)\,dx \approx \frac{h}{3}\left[f_0 + 4f_1 + 2f_2 + 4f_3 + \dots + 2f_{n-2} + 4f_{n-1} + f_n\right]
+\begin{aligned}
+\int_a^b f(x)\,dx \approx \frac{h}{3}\Big[&f_0 + 4f_1 + 2f_2 + 4f_3 + \dots \\
+&+ 2f_{n-2} + 4f_{n-1} + f_n\Big]
+\end{aligned}
 $$
 
 - $n$ debe ser **par**; $h = \frac{b - a}{n}$.

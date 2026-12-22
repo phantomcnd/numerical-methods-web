@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: CeYKhxfmneI
+    titulo: "Interpolacion de Lagrange. Ejemplo Resuelto"
+    canal: "Matemáticas con Carito"
 ---
 
 ## 1. El problema

@@ -1,0 +1,114 @@
+---
+// Cabecera de la portada: qué es el sitio, por dónde entrar y cuánto contenido hay.
+// Las cifras se calculan desde el contenido, así nunca quedan desactualizadas.
+// La animación muestra la bisección (el método de ejemplo): el intervalo se parte a la mitad hasta atrapar la raíz.
+import { getCollection } from 'astro:content';
+import { icono } from '../lib/iconos.mjs';
+
+interface Props {
+	titulo: string;
+}
+const { titulo } = Astro.props;
+
+const unidades = (await getCollection('unidades')).sort((a, b) => a.data.orden - b.data.orden);
+const lecciones = await getCollection('docs', (e) => Boolean(e.data.unidad) && !e.data.borrador);
+const trazas = Object.keys(import.meta.glob('../data/trazas/*.json')).map((r) => r.replace(/^.*\/(.+)\.json$/, '$1'));
+const graficos = lecciones.filter((l) => l.data.codigo && trazas.includes(l.data.codigo.replace(/\.py$/, ''))).length;
+const videos = lecciones.reduce((total, l) => total + l.data.videos.length, 0);
+
+// "Empezar desde cero" lleva a la primera lección de la primera unidad.
+const ordenUnidad = new Map(unidades.map((u) => [u.id, u.data.orden]));
+const primera = [...lecciones].sort(
+	(a, b) => (ordenUnidad.get(a.data.unidad!.id) ?? 0) - (ordenUnidad.get(b.data.unidad!.id) ?? 0) || a.data.orden - b.data.orden,
+)[0];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const ejemplo = lecciones.find((l) => l.id === 'lecciones/biseccion');
+
+const cifras = [
+	{ n: unidades.length, texto: 'unidades', icono: 'stack', tono: 'azul' },
+	{ n: lecciones.length, texto: 'lecciones', icono: 'book-open-text', tono: 'naranja' },
+	{ n: graficos, texto: 'gráficos que se mueven', icono: 'cursor-click', tono: 'magenta' },
+	{ n: videos, texto: 'videos recomendados', icono: 'play-circle', tono: 'cian' },
+].filter((c) => c.n > 0);
+---
+
+<section class="portada" aria-labelledby="_top">
+	<div class="portada__texto">
+		<p class="chip chip--tinta" data-tono="naranja"><Fragment set:html={icono('sparkle')} />Curso abierto · en español · desde cero</p>
+		<h1 id="_top">{titulo}</h1>
+		<p class="portada__intro">
+			Este sitio explica los métodos numéricos <strong>para quien empieza de cero</strong>. Cada lección sigue el mismo
+			camino: el problema real, la idea con palabras simples, un gráfico paso a paso, el ejemplo resuelto a mano, la
+			fórmula, el código Python mínimo y dónde se usa en el software real.
+		</p>
+		<div class="portada__acciones">
+			{
+				primera && (
+					<a class="boton boton--primario" href={`${base}/${primera.id}/`}>
+						Empezar desde cero
+						<Fragment set:html={icono('arrow-right')} />
+					</a>
+				)
+			}
+			{
+				ejemplo && (
+					<a class="boton boton--secundario" href={`${base}/${ejemplo.id}/`}>
+						<Fragment set:html={icono('eye')} />
+						Ver una lección de ejemplo
+					</a>
+				)
+			}
+		</div>
+		<ul class="portada__cifras" role="list">
+			{
+				cifras.map((c) => (
+					<li data-tono={c.tono}>
+						<Fragment set:html={icono(c.icono, 'ico--caja')} />
+						<span>
+							<b data-cifra={c.n}>{c.n}</b> {c.texto}
+						</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+
+	<figure class="portada__figura" data-tono="naranja">
+		<svg class="anim-biseccion" viewBox="0 0 440 300" role="img" aria-labelledby="anim-biseccion-desc">
+			<title id="anim-biseccion-desc">
+				Bisección: el intervalo se parte a la mitad una y otra vez hasta encerrar el punto donde la curva cruza el cero.
+			</title>
+			<g class="anim-biseccion__rejilla">
+				{[60, 110, 160, 210, 260].map((y) => <line x1="20" x2="420" y1={y} y2={y} />)}
+				{[80, 150, 220, 290, 360].map((x) => <line y1="20" y2="280" x1={x} x2={x} />)}
+			</g>
+			<g class="anim-biseccion__caja">
+				<rect x="60" y="24" width="320" height="252" rx="8"></rect>
+				<line class="anim-biseccion__borde" x1="60" x2="60" y1="24" y2="276"></line>
+				<line class="anim-biseccion__borde" x1="380" x2="380" y1="24" y2="276"></line>
+			</g>
+			<line class="anim-biseccion__eje" x1="20" x2="420" y1="170" y2="170"></line>
+			<path class="anim-biseccion__curva" pathLength="1" d="M30 262 C 110 252, 170 214, 222 170 S 330 62, 410 38"></path>
+			<circle class="anim-biseccion__onda" cx="222" cy="170" r="8"></circle>
+			<circle class="anim-biseccion__raiz" cx="222" cy="170" r="7"></circle>
+			<text class="anim-biseccion__rotulo" x="252" y="204">f(x) = 0</text>
+		</svg>
+		<figcaption>Así trabaja la <b>bisección</b>: parte el intervalo a la mitad hasta atrapar la raíz.</figcaption>
+	</figure>
+</section>
+
+<script>
+	// Las cifras suben desde cero al cargar. Sin JavaScript, o si se pidió menos movimiento, se ven fijas.
+	if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		for (const b of document.querySelectorAll<HTMLElement>('.portada [data-cifra]')) {
+			const fin = Number(b.dataset.cifra);
+			const inicio = performance.now();
+			const paso = (t: number) => {
+				const p = Math.min(1, (t - inicio) / 1100);
+				b.textContent = String(Math.round(fin * (1 - (1 - p) ** 3)));
+				if (p < 1) requestAnimationFrame(paso);
+			};
+			requestAnimationFrame(paso);
+		}
+	}
+</script>

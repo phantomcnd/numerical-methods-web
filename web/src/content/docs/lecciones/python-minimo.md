@@ -12,6 +12,10 @@ aplicaciones:
   - fisica-por-fotograma
 referencias:
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: Kp4Mvapo5kc
+    titulo: "Curso COMPLETO de PYTHON desde CERO para PRINCIPIANTES"
+    canal: "MoureDev by Brais Moure"
 ---
 
 ## 1. El problema

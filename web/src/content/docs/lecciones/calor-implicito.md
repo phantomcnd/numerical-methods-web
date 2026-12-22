@@ -13,6 +13,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: qzctr30D2aY
+    titulo: "02 Diferencias Finitas. Ecuacion de Calor. Método implícito simple. v1."
+    canal: "MateyMatematicas"
 ---
 
 ## 1. El problema

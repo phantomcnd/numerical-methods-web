@@ -1,13 +1,32 @@
 ---
-// Override de Starlight: el mismo título, más la unidad (arriba) y la bajada (abajo) en las lecciones.
-// Los dos datos salen del formulario de la lección: «Unidad» y «Descripción».
+// Override de Starlight para el título de cada página.
+// - Lección: chip de la unidad (con su ícono), título, bajada y el ícono grande de fondo.
+//   El chip lleva data-tono: con él, tema.css pinta la página entera del color de la unidad (sin JavaScript).
+// - Portada: en lugar del título suelto, la cabecera completa (Portada.astro).
 import { getEntry } from 'astro:content';
+import { icono, svgIcono } from '../lib/iconos.mjs';
+import Portada from './Portada.astro';
 
-const { data } = Astro.locals.starlightRoute.entry;
+const { entry } = Astro.locals.starlightRoute;
+const { data } = entry;
 const unidad = data.unidad ? await getEntry(data.unidad) : undefined;
-const esLeccion = Boolean(unidad);
+const esPortada = ['', 'index'].includes(entry.id); // la página de inicio
 ---
 
-{esLeccion && <p class="leccion__unidad">{unidad?.data.titulo}</p>}
-<h1 id="_top">{data.title}</h1>
-{esLeccion && data.description && <p class="leccion__bajada">{data.description}</p>}
+{
+	esPortada ? (
+		<Portada titulo={data.title} />
+	) : unidad ? (
+		<>
+			<p class="leccion__unidad" data-tono={unidad.data.tono}>
+				<Fragment set:html={icono(unidad.data.icono)} />
+				{unidad.data.titulo}
+			</p>
+			<h1 id="_top">{data.title}</h1>
+			{data.description && <p class="leccion__bajada">{data.description}</p>}
+			<span class="leccion__marca" aria-hidden="true" set:html={svgIcono(unidad.data.icono)} />
+		</>
+	) : (
+		<h1 id="_top">{data.title}</h1>
+	)
+}

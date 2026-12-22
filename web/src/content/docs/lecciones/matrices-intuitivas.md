@@ -12,6 +12,10 @@ aplicaciones:
   - pagerank
 referencias:
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: m6w5vLA3Lnw
+    titulo: "Matrices Introducción | Conceptos básicos"
+    canal: "Matemáticas profe Alex"
 ---
 
 ## 1. El problema

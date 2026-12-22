@@ -48,6 +48,8 @@ class ExploradorIteraciones extends HTMLElement {
 	#filas!: HTMLTableRowElement[];
 	#x!: (v: number) => number;
 	#y!: (v: number) => number;
+	#reproducir!: HTMLButtonElement;
+	#temporizador: number | undefined;
 
 	connectedCallback() {
 		const datos = this.querySelector('script[type="application/json"]');
@@ -66,7 +68,12 @@ class ExploradorIteraciones extends HTMLElement {
 		figura.insertBefore(this.#crearLeyenda(), figura.querySelector('.explorador__tabla'));
 		figura.insertBefore(this.#crearControles(), figura.querySelector('.explorador__tabla'));
 		this.#filas = [...this.querySelectorAll<HTMLTableRowElement>('tbody tr')];
-		this.#filas.forEach((fila, i) => fila.addEventListener('click', () => this.irA(i)));
+		this.#filas.forEach((fila, i) =>
+			fila.addEventListener('click', () => {
+				this.#pausar();
+				this.irA(i);
+			}),
+		);
 		this.irA(0);
 	}
 
@@ -135,6 +142,7 @@ class ExploradorIteraciones extends HTMLElement {
 		const contenedor = document.createElement('div');
 		contenedor.className = 'explorador__controles';
 		contenedor.innerHTML = `
+			<button type="button" data-accion="reproducir">Reproducir pasos</button>
 			<button type="button" data-ir="-1">Anterior</button>
 			<label for="${id}">Paso</label>
 			<input type="range" id="${id}" min="1" max="${total}" step="1" value="1">
@@ -142,11 +150,46 @@ class ExploradorIteraciones extends HTMLElement {
 			<p class="explorador__explicacion" aria-live="polite"></p>`;
 		this.#deslizador = contenedor.querySelector('input')!;
 		this.#explicacion = contenedor.querySelector('.explorador__explicacion')!;
-		this.#deslizador.addEventListener('input', () => this.irA(Number(this.#deslizador.value) - 1));
+		this.#reproducir = contenedor.querySelector('[data-accion="reproducir"]')!;
+		this.#deslizador.addEventListener('input', () => {
+			this.#pausar();
+			this.irA(Number(this.#deslizador.value) - 1);
+		});
 		contenedor.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((b) =>
-			b.addEventListener('click', () => this.irA(this.#paso + Number(b.dataset.ir))),
+			b.addEventListener('click', () => {
+				this.#pausar();
+				this.irA(this.#paso + Number(b.dataset.ir));
+			}),
 		);
+		this.#reproducir.addEventListener('click', () => (this.#temporizador ? this.#pausar() : this.#reproducirPasos()));
 		return contenedor;
+	}
+
+	/** Avanza un paso cada 1.8 s (tiempo para leer la explicación) y se detiene en el último. */
+	#reproducirPasos() {
+		const total = this.#traza.pasos.length;
+		if (this.#paso >= total - 1) this.irA(0); // si ya estaba al final, vuelve a empezar
+		this.#reproducir.textContent = 'Pausar';
+		// Mientras avanza solo, el lector de pantalla no lee cada paso (hablaría cada 1.8 s sin pausa).
+		this.#explicacion.setAttribute('aria-live', 'off');
+		this.#temporizador = window.setInterval(() => {
+			this.irA(this.#paso + 1);
+			if (this.#paso >= total - 1) this.#pausar();
+		}, 1800);
+	}
+
+	#pausar() {
+		if (!this.#temporizador) return;
+		window.clearInterval(this.#temporizador);
+		this.#temporizador = undefined;
+		this.#reproducir.textContent = 'Reproducir pasos';
+		// Vuelve a anunciar la explicación (estuvo en silencio mientras avanzaba solo).
+		this.#explicacion.setAttribute('aria-live', 'polite');
+		this.#explicacion.textContent = this.#traza.pasos[this.#paso].explicacion;
+	}
+
+	disconnectedCallback() {
+		this.#pausar();
 	}
 
 	irA(indice: number) {
@@ -155,6 +198,7 @@ class ExploradorIteraciones extends HTMLElement {
 		const paso = this.#traza.pasos[this.#paso];
 
 		this.#deslizador.value = String(this.#paso + 1);
+		this.#deslizador.style.setProperty('--progreso', `${total > 1 ? (this.#paso / (total - 1)) * 100 : 100}%`);
 		this.#deslizador.setAttribute('aria-valuetext', `Paso ${this.#paso + 1} de ${total}`);
 		this.#explicacion.textContent = paso.explicacion;
 		this.#filas.forEach((fila, i) => (i === this.#paso ? fila.setAttribute('aria-current', 'step') : fila.removeAttribute('aria-current')));

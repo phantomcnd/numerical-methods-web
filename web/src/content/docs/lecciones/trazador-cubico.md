@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: tw2pHrElBEM
+    titulo: "INTERPOLACIÓN TRAZADORES CÚBICOS 1 ll SPLINE CÚBICOS -- MÉTODOS NUMÉRICOS"
+    canal: "Raiz de 7"
 ---
 
 ## 1. El problema
@@ -79,7 +83,10 @@ S_i(x) = a_i + b_i t + c_i t^2 + d_i t^3, \qquad t = x - x_i
 $$
 
 $$
-h_{i-1} c_{i-1} + 2(h_{i-1} + h_i)\, c_i + h_i c_{i+1} = 3\left(\frac{y_{i+1} - y_i}{h_i} - \frac{y_i - y_{i-1}}{h_{i-1}}\right)
+\begin{aligned}
+&h_{i-1} c_{i-1} + 2(h_{i-1} + h_i)\, c_i + h_i c_{i+1} \\
+&\qquad = 3\left(\frac{y_{i+1} - y_i}{h_i} - \frac{y_i - y_{i-1}}{h_{i-1}}\right)
+\end{aligned}
 $$
 
 - $h_i = x_{i+1} - x_i$: el ancho de cada tramo (pueden ser distintos).

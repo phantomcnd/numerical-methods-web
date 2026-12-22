@@ -12,6 +12,10 @@ aplicaciones:
 referencias:
   - burden-analisis-numerico
   - chapra-metodos-numericos-para-ingenieros
+videos:
+  - id: ObLEhcqQy5o
+    titulo: "Interpolación de Vandermonde"
+    canal: "Soluciones con el profe Marlon"
 ---
 
 ## 1. El problema

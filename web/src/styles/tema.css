@@ -5,7 +5,11 @@
  * Identidad «Ruta + fichas de cuaderno»:
  *   - base fría y neutra, un acento azul petróleo para el recorrido (riel, estaciones, enlaces);
  *   - ámbar = cuidado, verde = repaso / listo (siempre acompañados de ícono o texto, nunca solo color);
- *   - las fichas (idea, analogía, repaso) usan un tono papel cálido y una letra con serifa.
+ *   - las fichas (idea, analogía, repaso) usan un tono papel cálido y una letra con serifa;
+ *   - términos de la fórmula (--mn-termino-1…4): unen cada símbolo de la fórmula con su explicación.
+ *     Paleta basada en Okabe-Ito (se distingue con los daltonismos más comunes). Se usan SOLO para eso.
+ *   - «Ruta viva» (ADR 0006): cada unidad tiene su tono (data-tono). Una lección entera toma el tono
+ *     de su unidad, así se reconoce dónde estás de un vistazo; en la portada, cada tarjeta lleva el suyo.
  * Contraste verificado para WCAG 2.2 AA: texto ≥ 4.5:1, bordes de componentes ≥ 3:1.
  */
 
@@ -31,7 +35,7 @@
 	--sl-color-accent-high: #aee8ed;
 
 	/* Colores propios */
-	--mn-superficie: #151b22;     /* tarjetas */
+	--mn-superficie: #161d26;     /* tarjetas */
 	--mn-riel: #2c3742;           /* riel sin recorrer */
 	--mn-alerta: #f5b342;         /* cuidado */
 	--mn-alerta-fondo: #2c2412;
@@ -41,15 +45,24 @@
 	--mn-papel-texto: #f1ebe0;
 	--mn-papel-borde: #6b6458;
 	--mn-margen: rgb(239 138 106 / 0.45); /* línea de margen de la ficha (decorativa) */
-	--mn-sombra: 0 10px 24px -18px rgb(0 0 0 / 0.7);
+	--mn-sombra: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 30px -18px rgb(0 0 0 / 0.9);
+
+	/* Términos de la fórmula (contraste ≥ 8:1 sobre el fondo) */
+	--mn-termino-1: #6cb6ff; /* azul */
+	--mn-termino-2: #ff9a57; /* bermellón */
+	--mn-termino-3: #f08ac8; /* púrpura rojizo */
+	--mn-termino-4: #45d1a5; /* verde azulado */
+	--mn-texto: var(--sl-color-gray-1); /* texto de lectura: más firme que el gris de Starlight */
+	--mn-pizarra: #121920;  /* fondo de la fórmula principal */
+	--mn-sombra-borde: rgb(0 0 0 / 0.55); /* sombra que indica "hay más, desliza" */
 }
 
 /* ---------- Tema claro ---------- */
 :root[data-theme='light'] {
-	--sl-color-bg: #f5f7f9;
-	--sl-color-bg-nav: #f5f7f9;
-	--sl-color-bg-sidebar: #f5f7f9;
-	--sl-color-black: #f5f7f9;
+	--sl-color-bg: #fbfcfe;       /* casi blanco: el gris azulado de antes se veía apagado */
+	--sl-color-bg-nav: #ffffff;
+	--sl-color-bg-sidebar: #f5f7fb;
+	--sl-color-black: #fbfcfe;
 	--sl-color-white: #121a21;
 	--sl-color-gray-1: #1f2a33;
 	--sl-color-gray-2: #3a4652;
@@ -76,7 +89,16 @@
 	--mn-papel-texto: #1d1b18;
 	--mn-papel-borde: #8c8578;
 	--mn-margen: rgb(194 65 12 / 0.35);
-	--mn-sombra: 0 10px 24px -18px rgb(18 26 33 / 0.35);
+	--mn-sombra: 0 1px 2px rgb(18 26 33 / 0.06), 0 12px 28px -16px rgb(18 26 33 / 0.28);
+
+	/* Términos de la fórmula (contraste ≥ 4.6:1 sobre fondo, superficie y celdas resaltadas) */
+	--mn-termino-1: #0a5fa8;
+	--mn-termino-2: #b34200;
+	--mn-termino-3: #a12d78;
+	--mn-termino-4: #00704f;
+	--mn-texto: var(--sl-color-gray-1);
+	--mn-pizarra: #ffffff;
+	--mn-sombra-borde: rgb(18 26 33 / 0.2);
 }
 
 /* ---------- Letras, tamaños y espacios (iguales en ambos temas) ---------- */
@@ -93,11 +115,18 @@
 	--mn-texto-bajada: clamp(1.125rem, 1rem + 0.5vw, 1.3rem);
 	--mn-texto-seccion: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
 	--mn-texto-idea: clamp(1.35rem, 1.1rem + 0.9vw, 1.8rem);
+	--mn-texto-subtitulo: 1.125rem; /* 18 px: títulos de tarjetas, analogía, videos */
 	--mn-texto-etiqueta: 0.75rem;
 
-	/* Espacios: 4 · 8 · 16 · 24 · 32 · 48 px */
+	/* Grosores de letra: solo tres, para que la diferencia se vea */
+	--mn-peso-medio: 600;   /* etiquetas de controles, títulos de tarjetas pequeñas */
+	--mn-peso-negrita: 700; /* negritas del texto, etiquetas en mayúsculas */
+	--mn-peso-titulo: 750;  /* títulos de página y de apartado */
+
+	/* Espacios: 4 · 8 · 12 · 16 · 24 · 32 · 48 px */
 	--mn-esp-1: 0.25rem;
 	--mn-esp-2: 0.5rem;
+	--mn-esp-2b: 0.75rem; /* 12 px: paso intermedio para rellenos de botones y tarjetas */
 	--mn-esp-3: 1rem;
 	--mn-esp-4: 1.5rem;
 	--mn-esp-5: 2rem;
@@ -105,5 +134,64 @@
 
 	--mn-radio: 0.75rem;
 	--mn-radio-chico: 0.375rem;
+	--mn-radio-mini: 0.25rem;
+	--mn-radio-pastilla: 999px;
+
+	/* Botón de reproducir sobre la miniatura de un video: va sobre una foto, igual en ambos temas */
+	--mn-velo: rgb(15 20 26 / 0.78);
+	--mn-sobre-velo: #ffffff;
+
+	/* Objetivo táctil cómodo (WCAG 2.5.5 recomienda 44 px) */
+	--mn-tactil: 2.75rem;
 	--mn-duracion: 0.2s;
+}
+
+/* ---------- Tonos de unidad ---------- */
+/* Cada tono tiene una versión para el tema claro (-c) y otra para el oscuro (-o).
+   Contraste ≥ 5:1 como texto sobre el fondo y las tarjetas de su tema.
+   Se aplican con data-tono="…" en un elemento; la lección entera lo toma del chip de su unidad. */
+:root { --u-c: #0e6a73; --u-o: #38b6c1; } /* sin unidad: el acento del sitio */
+[data-tono='azul'], :root:has(.leccion__unidad[data-tono='azul']) { --u-c: #1d64d1; --u-o: #6aa8ff; }
+[data-tono='violeta'], :root:has(.leccion__unidad[data-tono='violeta']) { --u-c: #6741d9; --u-o: #b197fc; }
+[data-tono='naranja'], :root:has(.leccion__unidad[data-tono='naranja']) { --u-c: #c2410c; --u-o: #ff9f5a; }
+[data-tono='verde'], :root:has(.leccion__unidad[data-tono='verde']) { --u-c: #0b7566; --u-o: #3dd6b5; }
+[data-tono='magenta'], :root:has(.leccion__unidad[data-tono='magenta']) { --u-c: #c2255c; --u-o: #ff7aa8; }
+[data-tono='lima'], :root:has(.leccion__unidad[data-tono='lima']) { --u-c: #4d7300; --u-o: #a9e34b; }
+[data-tono='cian'], :root:has(.leccion__unidad[data-tono='cian']) { --u-c: #0a7190; --u-o: #4fd1f0; }
+[data-tono='coral'], :root:has(.leccion__unidad[data-tono='coral']) { --u-c: #c92a2a; --u-o: #ff8a80; }
+[data-tono='indigo'], :root:has(.leccion__unidad[data-tono='indigo']) { --u-c: #3b48c4; --u-o: #8f9bff; }
+
+/* --u: el tono del tema actual, con sus versiones suaves para fondos y bordes */
+:root,
+[data-tono] {
+	--u: var(--u-o);
+	--u-suave: color-mix(in oklab, var(--u) 13%, transparent);
+	--u-medio: color-mix(in oklab, var(--u) 28%, transparent);
+	--u-borde: color-mix(in oklab, var(--u) 50%, transparent);
+	--u-texto: var(--u); /* texto del tono sobre su fondo suave */
+}
+
+:root[data-theme='light'],
+:root[data-theme='light'] [data-tono] {
+	--u: var(--u-c);
+	/* En claro, el fondo suave aclara poco: el texto se oscurece un poco para seguir ≥ 4.5:1 */
+	--u-texto: color-mix(in oklab, var(--u) 82%, black);
+}
+
+/* Dentro de algo con tono, el acento (enlaces, foco, marcas del gráfico) es ese tono */
+[data-tono] {
+	--sl-color-accent: var(--u);
+	--sl-color-accent-low: var(--u-suave);
+}
+
+/* La lección entera toma el tono de su unidad, también el menú lateral */
+:root:has(.leccion__unidad[data-tono]) {
+	--sl-color-accent: var(--u);
+	--sl-color-accent-low: var(--u-suave);
+	--sl-color-accent-high: color-mix(in oklab, var(--u) 45%, white);
+	--sl-color-text-invert: var(--sl-color-black); /* texto sobre el tono fuerte (lección activa del menú) */
+}
+
+:root[data-theme='light']:has(.leccion__unidad[data-tono]) {
+	--sl-color-accent-high: color-mix(in oklab, var(--u) 60%, black);
 }
